@@ -1,0 +1,46 @@
+// Opens the menu, and does what its buttons say.
+params ["_do"];
+if (_do == "open") exitWith {
+    if (!alive player || HS_busy || { !isNull objectParent player } || { !isNull (uiNamespace getVariable ["HS_menu", displayNull]) }) exitWith {};
+    if (createDialog "HS_Menu") then { call HS_fnc_menuFill; ctrlSetFocus ((uiNamespace getVariable "HS_menu") displayCtrl 86103) }; // a tab button with the focus looks like the open tab
+};
+private _display = uiNamespace getVariable ["HS_menu", displayNull];
+if (isNull _display) exitWith {};
+private _list = _display displayCtrl 86103;
+private _row = lbCurSel _list;
+if (_row < 0) exitWith {};
+private _pick = _list lbData _row;
+private _times = [1, 5] select (_do == "go5");
+if (HS_tab == "build") exitWith {
+    closeDialog 1;
+    [_pick] call HS_fnc_place;
+};
+if ((_pick select [0, 5]) == "shop:") exitWith {
+    private _cfg = configFile >> "CfgHomestead" >> "Shop" >> (_pick select [5]);
+    private _price = round (getNumber (_cfg >> "price") * HS_shopPrice) * _times;
+    if (player getVariable ["moneyX", 0] < _price) exitWith { ["You can't afford that"] call CBA_fnc_notify };
+    [-_price] call A3A_fnc_resourcesPlayer;
+    [configName _cfg, getNumber (_cfg >> "count") * _times] call HS_fnc_give;
+    call HS_fnc_menuFill;
+};
+private _cfg = configFile >> "CfgHomestead" >> "Recipes" >> _pick;
+private _where = [_cfg] call HS_fnc_menuShow;
+if (_where != "") exitWith { [_where] call CBA_fnc_notify };
+private _needs = (getArray (_cfg >> "needs")) apply { [_x select 0, ceil ((_x select 1) * HS_cost) * _times] };
+private _have = [] call HS_fnc_have;
+if (_needs findIf { (_have getOrDefault [_x select 0, 0]) < (_x select 1) } >= 0) exitWith { ["You don't have the materials"] call CBA_fnc_notify }; // a double click gets past the greyed button
+closeDialog 1;
+HS_busy = true;
+player playMoveNow "AinvPknlMstpSnonWnonDnon_medic_1";
+["Making " + getText (configFile >> "CfgWeapons" >> _pick >> "displayName"), getNumber (_cfg >> "seconds") * _times, { alive player }, {
+    (_this select 0) params ["_cfg", "_needs", "_times"];
+    HS_busy = false;
+    player switchMove "";
+    private _ok = [_needs, [_cfg, _times], {
+        params ["_cfg", "_times"];
+        [configName _cfg, getNumber (_cfg >> "count") * _times] call HS_fnc_give;
+        [format ["+%1 %2", getNumber (_cfg >> "count") * _times, getText (configFile >> "CfgWeapons" >> configName _cfg >> "displayName")]] call CBA_fnc_notify;
+        ["open"] call HS_fnc_menu;
+    }] call HS_fnc_pay;
+    if (!_ok) then { ["You don't have the materials any more"] call CBA_fnc_notify };
+}, { HS_busy = false; player switchMove "" }, [_cfg, _needs, _times]] call CBA_fnc_progressBar;

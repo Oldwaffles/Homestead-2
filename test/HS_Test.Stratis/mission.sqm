@@ -1,0 +1,60 @@
+version=12;
+class Mission
+{
+	addOns[]={"A3_Characters_F","A3_Map_Stratis"};
+	addOnsAuto[]={"A3_Characters_F","A3_Map_Stratis"};
+	randomSeed=1234567;
+	class Intel
+	{
+		resistanceWest=0;
+		startWeather=0;
+		forecastWeather=0;
+		year=2035;
+		month=6;
+		day=24;
+		hour=10;
+		minute=0;
+	};
+	class Groups
+	{
+		items=1;
+		class Item0
+		{
+			side="WEST";
+			class Vehicles
+			{
+				items=1;
+				class Item0
+				{
+					position[]={1900,5,5650};
+					id=0;
+					side="WEST";
+					vehicle="B_Soldier_F";
+					player="PLAYER COMMANDER";
+					leader=1;
+					skill=0.6;
+				};
+			};
+		};
+	};
+};
+class Intro
+{
+	addOns[]={"A3_Map_Stratis"};
+	addOnsAuto[]={"A3_Map_Stratis"};
+	randomSeed=1;
+	class Intel
+	{
+		year=2035;
+		month=6;
+		day=24;
+		hour=12;
+		minute=0;
+	};
+};
+class OutroWin: Intro
+{
+};
+class OutroLoose: Intro
+{
+};

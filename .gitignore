@@ -1,0 +1,9 @@
+# never in the history: the private signing key
+*.biprivatekey
+# made by build.ps1 and the tests
+build/
+__pycache__/
+.claude/
+# programs, downloaded separately: HEMTT 1.25.0 (github.com/BrettMayson/HEMTT) and Material Maker 1.8
+tools/hemtt/
+tools/material-maker/

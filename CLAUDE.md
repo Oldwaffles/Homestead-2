@@ -1,6 +1,6 @@
 # Homestead
 
-Arma 3 mod. Start with `README.md` (folders, build, tests, lessons learned) and `PLAYTEST.md` (what the user found).
+Arma 3 mod. Start with `README.md` (folders, build, tests, lessons learned), `PLAN.md` (what each stage holds, new ideas go there) and `PLAYTEST.md` (what the user found).
 
 ## Working together
 

@@ -26,7 +26,7 @@ if (HS_saveBases && { _data isNotEqualTo [] }) then {
             private _new = createVehicle [_class, ASLToATL _at, [], 0, "CAN_COLLIDE"];
             _new setVectorDirAndUp [_dir, _up];
             _new setPosWorld _at;
-            if (getText (configOf _new >> "hs_kind") == "deco") then { _new enableSimulationGlobal false };
+            if (getText (configOf _new >> "hs_kind") == "deco" && { getNumber (configOf _new >> "hs_store") == 0 }) then { _new enableSimulationGlobal false }; // not crates: nothing can be taken out of a frozen one
             {
                 _x params ["_name", "_value"];
                 switch (_name) do {

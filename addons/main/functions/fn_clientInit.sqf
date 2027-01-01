@@ -10,12 +10,18 @@ if (!hasInterface) exitWith {};
         ["Someone else just used those materials"] call CBA_fnc_notify;
     };
 }] call CBA_fnc_addEventHandler;
-["HS_give", { { [_x select 0, _x select 1, _this param [2, false]] call HS_fnc_give } forEach (_this select 0); if (_this param [1, ""] != "") then { [_this select 1] call CBA_fnc_notify } }] call CBA_fnc_addEventHandler;
+["HS_give", {
+    params ["_things", ["_text", ""], ["_here", false]];
+    private _where = [];
+    { _where pushBackUnique ([_x select 0, _x select 1, _here] call HS_fnc_give) } forEach _things;
+    if (_text == "" && { _things isNotEqualTo [] }) then { _text = "You got it back" };
+    if (_text != "") then { [_text + (["", format [" (%1)", _where joinString ", "]] select (_where isNotEqualTo []))] call CBA_fnc_notify };
+}] call CBA_fnc_addEventHandler;
 ["HS_swung", { // everyone sees and hears the swing
-    params ["_who"];
+    params ["_who", ["_swing", "HS_Swing"]];
     if (isNull _who || { _who distance player > 200 }) exitWith {};
-    _who playGesture "HS_Swing";
-    [{ if (alive _this) then { playSound3D ["\hs\main\data\hs_swish.wav", _this, false, eyePos _this, 1.4, 0.9 + random 0.2, 25, 0, true] } }, _who, 0.25] call CBA_fnc_waitAndExecute;
+    _who playGesture _swing;
+    [{ if (alive _this) then { playSound3D ["\hs\main\data\hs_swish.wav", _this, false, eyePos _this, 1.4, 0.9 + random 0.2, 25, 0, true] } }, _who, 0.42] call CBA_fnc_waitAndExecute;
 }] call CBA_fnc_addEventHandler;
 ["HS_chipped", {
     params ["_at", "_back"];
@@ -40,6 +46,7 @@ if (!hasInterface) exitWith {};
 [{ if (HS_locks isNotEqualTo []) then { [false] call HS_fnc_lockTick } }, 0] call CBA_fnc_addPerFrameHandler;
 
 HS_look = objNull;
+HS_lockClose = false; // is there a code lock to fit, carried or in a crate close by?
 [{
     HS_look = objNull;
     if (!alive player || { !isNull objectParent player } || HS_busy) exitWith {};
@@ -50,6 +57,8 @@ HS_look = objNull;
     if (!isNull HS_look) then { // looking at a lock means the door it is on
         private _lock = HS_locks findIf { HS_look in (_x select 1) };
         if (_lock >= 0) then { HS_look = HS_locks select _lock select 0 };
+        HS_lockClose = isArray (configOf HS_look >> "hs_lockAt") && { !(HS_look getVariable ["hs_locked", false]) } && { ([] call HS_fnc_have) getOrDefault ["HS_CodeLock", 0] > 0 };
     };
 }, 0.2] call CBA_fnc_addPerFrameHandler;
 ["unit", { [_this select 0] call HS_fnc_actions }, true] call CBA_fnc_addPlayerEventHandler;
+[{ [player] call HS_fnc_actions }, 1] call CBA_fnc_addPerFrameHandler;

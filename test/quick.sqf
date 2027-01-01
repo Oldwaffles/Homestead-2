@@ -27,12 +27,21 @@ player switchCamera "EXTERNAL"; sleep 0.5; "axe_ready_3rd" call _shot; player sw
 // from the side
 private _cam = "camera" camCreate [0, 0, 0]; showCinemaBorder false;
 private _side = { params ["_x1", "_y1", "_z1"]; _cam cameraEffect ["internal", "back"]; _cam camSetPos (player modelToWorld [_x1, _y1, _z1]); _cam camSetTarget (player modelToWorld [0, 0.3, 1.4]); _cam camSetFov 0.7; _cam camCommit 0; sleep 0.4 };
-private _pics = { params ["_name", "_times"]; { private _t0 = time; HS_nextSwing = 0; ["HS_swung", [player]] call CBA_fnc_globalEvent; waitUntil { time - _t0 >= _x }; screenshot format ["%1_%2.png", _name, round (_x * 100)]; sleep 1.2 } forEach _times };
-["HS_swung", [player]] call CBA_fnc_globalEvent; sleep 0.3; ["the swing plays", toLower gestureState player == "hs_swing", gestureState player] call HS_check; sleep 1;
+private _pics = { params ["_name", "_times"]; { private _t0 = time; HS_nextSwing = 0; ["HS_swung", [player]] call CBA_fnc_globalEvent; waitUntil { time - _t0 >= _x }; screenshot format ["%1_%2.png", _name, round (_x * 100)]; sleep 1.4 } forEach _times };
+["HS_swung", [player]] call CBA_fnc_globalEvent; sleep 0.3; ["the swing plays", player call HS_swinging, gestureState player] call HS_check; sleep 1;
 [2.1, 0.6, 1.5] call _side; ["swing_side", [0.05, 0.34, 0.48, 0.58]] call _pics;
 _cam cameraEffect ["terminate", "back"]; camDestroy _cam; sleep 0.3;
 ["swing_1st", [0.34, 0.46, 0.55]] call _pics;
 [_p, _dir] call _go; sleep 0.5;
+HS_chop = { private _was = HS_nextSwing; waitUntil { [] call HS_fnc_swing; HS_nextSwing != _was || { !alive player } }; sleep 0.95 }; // one swing, as soon as the last one is over
+// on the move and crouching only the upper body swings, or the feet would slide
+HS_walk = true; [{ if (!HS_walk) exitWith { [_this select 1] call CBA_fnc_removePerFrameHandler }; player playActionNow "WalkF" }] call CBA_fnc_addPerFrameHandler; sleep 1; // as if W is held
+HS_nextSwing = 0; private _legs = animationState player; [] call HS_fnc_swing; sleep 0.3; HS_walk = false;
+["walking: the legs keep walking", gestureState player == "HS_SwingWalk", format ["%1, legs %2", gestureState player, _legs]] call HS_check; sleep 1.5;
+player playAction "PlayerCrouch"; sleep 1.5; HS_nextSwing = 0; [] call HS_fnc_swing; sleep 0.3;
+["crouching: you stay crouched", gestureState player == "HS_SwingWalk" && { stance player == "CROUCH" }, format ["%1 %2", gestureState player, stance player]] call HS_check; sleep 1.5;
+player playAction "PlayerStand"; sleep 1.5; [_p, _dir] call _go; sleep 0.5; HS_nextSwing = 0; [] call HS_fnc_swing; sleep 0.3;
+["standing still: the whole body", gestureState player == "HS_Swing", gestureState player] call HS_check; sleep 1.5;
 // many trees: stand by each, make sure the menu lets you craft there and one click lands
 private _bad = []; private _good = 0;
 for "_i" from 1 to 15 do {
@@ -44,7 +53,7 @@ for "_i" from 1 to 15 do {
         if (_aimed isNotEqualTo []) then { private _to = (_aimed select 1) vectorDiff (eyePos player); player setDir ((_to select 0) atan2 (_to select 1)); sleep 0.3 };
         private _craft = ([configFile >> "CfgHomestead" >> "Recipes" >> "HS_Axe"] call HS_fnc_menuShow) == "";
         HS_landed = false; private _e = ["HS_chipped", { HS_landed = true }] call CBA_fnc_addEventHandler;
-        [] call HS_fnc_swing; sleep 0.95; ["HS_chipped", _e] call CBA_fnc_removeEventHandler;
+        call HS_chop; ["HS_chipped", _e] call CBA_fnc_removeEventHandler;
         if (_craft && HS_landed) then { _good = _good + 1 } else { _bad pushBack ((getModelInfo _o) select 0); (format ["bad spot %1: craft %2, hit %3, trunk %4 m from the tree's place", (getModelInfo _o) select 0, _craft, HS_landed, _p distance2D _o]) call HS_log; "bad spot" call HS_state; (format ["  eye %1, looking %2, spot %3 facing %4, trunk met at %5, around %6", eyePos player, getCameraViewDirection player, _p, _dir, _aimed param [1, []], [-20, -10, 0, 10, 20] apply { private _a = getDir player + _x; count ([eyePos player, [sin _a, cos _a, 0], player] call HS_fnc_treeAt) }]) call HS_log };
     };
 };
@@ -53,15 +62,15 @@ for "_i" from 1 to 15 do {
 // click as fast as possible: every hit must have a swing you can see
 private _was = HS_treeHits; HS_treeHits = 1000; HS_hits = []; private _hand = [];
 private _eh = ["HS_chipped", { HS_hits pushBack time }] call CBA_fnc_addEventHandler;
-private _rest = (player selectionPosition "righthand") select 2; private _until = time + 9;
+private _rest = (player selectionPosition "righthand") select 0; private _until = time + 9;
 "before the clicks" call HS_state; [{ "during the clicks" call HS_log; (format ["gesture %1 anim %2 aims %3", gestureState player, animationState player, [eyePos player, getCameraViewDirection player, player] call HS_fnc_treeAt]) call HS_log }, [], 0.4] call CBA_fnc_waitAndExecute;
-while { time < _until } do { [] call HS_fnc_swing; _hand pushBack [time, ((player selectionPosition "righthand") select 2) - _rest]; sleep 0.001 };
+while { time < _until } do { [] call HS_fnc_swing; _hand pushBack [time, abs (((player selectionPosition "righthand") select 0) - _rest)]; sleep 0.001 };
 ["HS_chipped", _eh] call CBA_fnc_removeEventHandler; sleep 1; HS_treeHits = _was; [[], { HS_cuts = [] }] remoteExec ["call", 2]; sleep 0.5;
-private _seen = HS_hits apply { private _t = _x; private _h = 0; { if ((_x select 0) > _t - 0.4 && { (_x select 0) <= _t }) then { _h = _h max (_x select 1) } } forEach _hand; (round (_h * 100)) / 100 };
-["spamming the button: every hit has its swing", count _seen > 6 && { selectMin _seen > 0.2 }, format ["%1 hits in 9 s, hand raised %2 m, %3 frames", count _seen, _seen, count _hand]] call HS_check;
+private _seen = HS_hits apply { private _t = _x; private _h = 0; { if ((_x select 0) > _t - 0.6 && { (_x select 0) <= _t }) then { _h = _h max (_x select 1) } } forEach _hand; (round (_h * 100)) / 100 };
+["spamming the button: every hit has its swing", count _seen > 4 && { selectMin _seen > 0.12 }, format ["%1 hits in 9 s, hand moved %2 m, %3 frames", count _seen, _seen, count _hand]] call HS_check;
 // chop it
 private _swings = 0;
-while { damage _tree < 1 && _swings < 9 } do { HS_nextSwing = 0; [] call HS_fnc_swing; _swings = _swings + 1; if (_swings == 2) then { sleep 0.62; "chips" call _shot; sleep 0.35 } else { sleep 1.1 } };
+while { damage _tree < 1 && _swings < 9 } do { call HS_chop; _swings = _swings + 1; if (_swings == 2) then { "chips" call _shot } };
 ["the tree falls after the set number of swings", _swings == HS_treeHits && { damage _tree == 1 }, str _swings] call HS_check;
 sleep 0.6;
 private _ground = { private _t = 0; { _t = _t + ({ _x == "HS_Log" } count itemCargo _x) } forEach (nearestObjects [player, ["GroundWeaponHolder"], 6]); _t };
@@ -73,7 +82,7 @@ sleep 1.5; "felled" call _shot;
 private _b = [["BUSH"]] call _find;
 if (_b isNotEqualTo []) then {
     [_b select 0, _b select 1] call _go; sleep 1; "bush" call _shot; _swings = 0; private _o = _b select 2; private _kind = (getModelInfo _o) select 0;
-    while { damage _o < 1 && _swings < 6 } do { HS_nextSwing = 0; [] call HS_fnc_swing; _swings = _swings + 1; sleep 1.1 };
+    while { damage _o < 1 && _swings < 6 } do { call HS_chop; _swings = _swings + 1 };
     ["a tall bush can be chopped too", damage _o == 1, format ["%1 in %2", _kind, _swings]] call HS_check; "bush_gone" call _shot;
 } else { "no bush in reach here" call HS_log };
 ["the felled tree disappears", [{ isObjectHidden _tree }, 9] call _wait] call HS_check; "tree_gone" call _shot;

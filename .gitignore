@@ -7,3 +7,4 @@ __pycache__/
 # programs, downloaded separately: HEMTT 1.25.0 (github.com/BrettMayson/HEMTT) and Material Maker 1.8
 tools/hemtt/
 tools/material-maker/
+pictures/*.mp4

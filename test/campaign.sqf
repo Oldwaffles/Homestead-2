@@ -40,6 +40,7 @@ private _s = [["TREE", "SMALL TREE"], _hq, 500] call _find;
 ["HS_Axe"] call _pick;
 ["the axe is made", [{ handgunWeapon player == "HS_Axe" }, 18] call _wait] call HS_check;
 closeDialog 1; player selectWeapon "HS_Axe"; sleep 2;
+HS_chop = { private _was = HS_nextSwing; waitUntil { [] call HS_fnc_swing; HS_nextSwing != _was || { !alive player } }; sleep 0.95 }; // one swing, as soon as the last one is over
 private _cut = 0; private _swings = 0; private _site = _s select 0;
 private _car = createVehicle ["C_Offroad_01_F", _site getPos [9, 200], [], 0, "NONE"]; clearItemCargoGlobal _car; sleep 1;
 for "_i" from 1 to 9 do {
@@ -47,7 +48,7 @@ for "_i" from 1 to 9 do {
         _s = [["TREE", "SMALL TREE"], _site, 120] call _find;
         if (_s isNotEqualTo []) then {
             _s params ["_p", "_d", "_tree"]; [_p, _d] call _go; sleep 0.8; private _k = 0;
-            while { damage _tree < 1 && { _k < 7 } } do { [] call HS_fnc_swing; _k = _k + 1; _swings = _swings + 1; sleep 0.95 };
+            while { damage _tree < 1 && { _k < 7 } } do { call HS_chop; _k = _k + 1; _swings = _swings + 1 };
             if (damage _tree == 1) then { _cut = _cut + 1 }; sleep 0.8;
             // carry them to the car, the ordinary way
             private _load = ["HS_Log"] call _n; for "_j" from 1 to _load do { player removeItem "HS_Log" };

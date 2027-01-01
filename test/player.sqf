@@ -32,7 +32,8 @@ sleep 0.5;
 closeDialog 1;
 sleep 1;
 player selectWeapon "HS_Axe"; sleep 2; player setPosASL _by; player setDir _way; sleep 0.5;
-for "_i" from 1 to HS_treeHits do { [] call HS_fnc_swing; sleep 1.2 };
+HS_chop = { private _was = HS_nextSwing; waitUntil { [] call HS_fnc_swing; HS_nextSwing != _was || { !alive player } }; sleep 0.95 }; // one swing, as soon as the last one is over
+for "_i" from 1 to HS_treeHits do { call HS_chop };
 ["chopping gives logs", [{ (["HS_Log"] call _n) >= 3 }, 4] call _wait, str (["HS_Log"] call _n)] call HS_check;
 ["and the tree is felled", damage _tree == 1] call HS_check;
 sleep 1;

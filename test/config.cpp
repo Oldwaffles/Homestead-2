@@ -8,7 +8,7 @@ class Extended_PostInit_EventHandlers
     class HS_Test
     {
         serverInit = "if (isClass (configFile >> 'HS_Part_big')) then { [] execVM '\hs_test\big.sqf' }; if (isClass (configFile >> 'HS_Part_campaign')) then { [] execVM '\hs_test\campaign.sqf' }; if (isClass (configFile >> 'HS_Part_world')) then { [] execVM '\hs_test\world.sqf' }; if (isClass (configFile >> 'HS_Part_trees')) then { [] execVM '\hs_test\trees.sqf' }; if (isClass (configFile >> 'HS_Part_ai')) then { [] execVM '\hs_test\ai.sqf' }; if (isClass (configFile >> 'HS_Part_antistasi')) then { [] execVM '\hs_test\antistasi.sqf' }";
-        clientInit = "if (hasInterface && { !isServer } && { isClass (configFile >> 'HS_Part_big') }) then { [] execVM '\hs_test\big.sqf' }; if (hasInterface && { isClass (configFile >> 'HS_Part_campaign') }) then { [] execVM '\hs_test\campaign.sqf' }; if (hasInterface && { isClass (configFile >> 'HS_Part_player') || { isClass (configFile >> 'HS_Part_single') } }) then { [] execVM (if (isClass (configFile >> 'HS_Quick')) then { '\hs_test\quick.sqf' } else { '\hs_test\player.sqf' }) }";
+        clientInit = "if (hasInterface && { !isServer } && { isClass (configFile >> 'HS_Part_big') }) then { [] execVM '\hs_test\big.sqf' }; if (hasInterface && { isClass (configFile >> 'HS_Part_campaign') }) then { [] execVM '\hs_test\campaign.sqf' }; if (hasInterface && { isClass (configFile >> 'HS_Part_player') || { isClass (configFile >> 'HS_Part_single') } }) then { [] execVM (if (isText (configFile >> 'HS_script')) then { '\hs_test\' + getText (configFile >> 'HS_script') + '.sqf' } else { if (isClass (configFile >> 'HS_Quick')) then { '\hs_test\quick.sqf' } else { '\hs_test\player.sqf' } }) }";
     };
 };
 class CfgMissions

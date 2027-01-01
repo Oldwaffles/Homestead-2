@@ -24,6 +24,7 @@ HS_lights = [];     // [lamp, its light] on this machine
 if (isServer) then { HS_pieces = []; HS_dirty = false };
 HS_busy = false;
 HS_nextSwing = 0;
+HS_swinging = { ((toLower gestureState _this) find "hs_swing") == 0 }; // is this person swinging an axe?
 HS_ghosting = false;
 HS_ghost = objNull;
 HS_lockable = [];   // everything a code lock fits on

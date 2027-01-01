@@ -104,12 +104,18 @@ class CfgGesturesMale
     class Default;
     class States
     {
-        class HS_Swing: Default
+        class HS_Swing: Default // the whole body: when you stand still
         {
             file = "\hs\main\data\hs_swing.rtm";
-            speed = -0.76; looped = 0; mask = "handsWeapon";
+            speed = -1.30; looped = 0; mask = "BodyFullReal";
             rightHandIKCurve[] = {0}; leftHandIKCurve[] = {0};
             disableWeapons = 1; enableOptics = 0; canPullTrigger = 0; showHandGun = 1;
+            hs_lands = 0.62; // seconds until the edge is in the wood
+        };
+        class HS_SwingWalk: HS_Swing // above the hips only: when you walk or crouch
+        {
+            file = "\hs\main\data\hs_swing_walk.rtm";
+            mask = "handsWeapon";
         };
     };
 };
@@ -261,14 +267,14 @@ class CfgHomestead
         MAKE(HS_Kit_Floor,1,1,"Building") needs[] = {{"HS_Plank", 4}}; seconds = 3; };
         MAKE(HS_Kit_Palisade,1,1,"Perimeter") needs[] = {{"HS_Plank", 5}, {"HS_Nails", 2}}; seconds = 4; };
         MAKE(HS_Kit_Gate,1,1,"Perimeter") needs[] = {{"HS_Plank", 12}, {"HS_Nails", 6}}; seconds = 8; };
-        MAKE(HS_CodeLock,1,1,"Perimeter") needs[] = {{"HS_Scrap", 2}, {"HS_Parts", 1}}; seconds = 4; };
+        MAKE(HS_CodeLock,1,1,"Perimeter") needs[] = {{"HS_Scrap", 2}, {"HS_Parts", 1}}; seconds = 4; note = "Look at a door, gate or crate and choose Fit code lock."; };
         MAKE(HS_Kit_Crate,1,1,"Furniture") needs[] = {{"HS_Plank", 4}, {"HS_Nails", 2}}; seconds = 4; };
         MAKE(HS_Kit_Table,1,1,"Furniture") needs[] = {{"HS_Plank", 2}, {"HS_Nails", 1}}; seconds = 3; };
         MAKE(HS_Kit_Chair,1,1,"Furniture") needs[] = {{"HS_Plank", 1}, {"HS_Nails", 1}}; seconds = 3; };
-        MAKE(HS_Kit_Generator,1,1,"Power") needs[] = {{"HS_Scrap", 6}, {"HS_Parts", 2}}; seconds = 8; };
-        MAKE(HS_Kit_Floodlight,1,1,"Power") needs[] = {{"HS_Scrap", 2}, {"HS_Parts", 1}}; seconds = 5; };
-        MAKE(HS_Kit_Lantern,1,1,"Power") needs[] = {{"HS_Scrap", 1}}; seconds = 3; };
-        MAKE(HS_Can_Empty,1,1,"Power") needs[] = {{"HS_Scrap", 2}}; seconds = 4; };
+        MAKE(HS_Kit_Generator,1,1,"Power") needs[] = {{"HS_Scrap", 6}, {"HS_Parts", 2}}; seconds = 8; note = "Runs on fuel cans. Powers the floodlights around it."; };
+        MAKE(HS_Kit_Floodlight,1,1,"Power") needs[] = {{"HS_Scrap", 2}, {"HS_Parts", 1}}; seconds = 5; note = "Needs a running generator close by."; };
+        MAKE(HS_Kit_Lantern,1,1,"Power") needs[] = {{"HS_Scrap", 1}}; seconds = 3; note = "Needs no generator."; };
+        MAKE(HS_Can_Empty,1,1,"Power") needs[] = {{"HS_Scrap", 2}}; seconds = 4; note = "Fill it at a vehicle, then pour it into a generator."; };
     };
     // bought with Antistasi money at a workbench
     class Shop

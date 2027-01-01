@@ -51,7 +51,7 @@ HS_ghostFrame = [{
         (findDisplay 46) displayRemoveEventHandler ["KeyDown", HS_ghostKeys];
         player removeAction HS_ghostAction;
     };
-    if (HS_ghostStop || { !alive player } || { !isNull objectParent player }) exitWith _end;
+    if (HS_ghostStop || { !alive player } || { lifeState player == "INCAPACITATED" } || { !isNull objectParent player }) exitWith _end;
     private _cfg = configFile >> "CfgVehicles" >> HS_ghostClass;
     private _kind = getText (_cfg >> "hs_kind");
     private _reach = getNumber (_cfg >> "hs_reach");

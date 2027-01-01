@@ -4,8 +4,9 @@
 # 'campaign' plays a new Antistasi campaign on Green Sea like a person would (4 to 6 minutes: use -TimeoutSeconds 480).
 # 'big' loads a base of 600 pieces and measures speed.
 # The main test map is Green Sea; -Map Altis (or Stratis, Tanoa) picks another.
+# -Script (with 'player' or 'single') runs another script of this folder: 'swings' films the axe, 'friends' runs what went wrong in the first session with friends: lost entries, the crate, late items, lights.
 # They don't depend on each other and run side by side. Only processes started here are stopped.
-param([ValidateSet('world', 'player', 'antistasi', 'ai', 'single', 'trees', 'campaign', 'big')][string[]]$Parts = @('world', 'player'), [int]$TimeoutSeconds = 200, [switch]$Show, [switch]$Quick, [string]$Map = 'green_sea', [string[]]$Extra = @(), [string]$Steam = 'E:\Program Files (x86)\Steam\steamapps')
+param([ValidateSet('world', 'player', 'antistasi', 'ai', 'single', 'trees', 'campaign', 'big')][string[]]$Parts = @('world', 'player'), [int]$TimeoutSeconds = 200, [switch]$Show, [switch]$Quick, [string]$Script = '', [string]$Map = 'green_sea', [string[]]$Extra = @(), [string]$Steam = 'E:\Program Files (x86)\Steam\steamapps')
 $ErrorActionPreference = 'Stop'
 if (($Parts | Where-Object { $_ -in 'player', 'single', 'campaign', 'big' }) -and (Get-Process arma3, arma3_x64 -ErrorAction SilentlyContinue)) { throw 'Arma 3 is already running. Close it yourself first; this test never closes your game.' }
 $tools = "$Steam\common\Arma 3 Tools"; $game = "$Steam\common\Arma 3"; $w = "$Steam\workshop\content\107410"
@@ -45,7 +46,7 @@ try {
         $r = "$run\$part"; $port = @{ world = 2902; player = 2912; antistasi = 2922; ai = 2932; trees = 2942; campaign = 2962; big = 2972; single = 0 }[$part]
         New-Item -ItemType Directory -Force "$r\@t\addons", "$r\s", "$r\p", "$r\hs_test" | Out-Null
         Copy-Item "$PSScriptRoot\*.sqf", "$PSScriptRoot\config.cpp", "$PSScriptRoot\HS_Test.Stratis" "$r\hs_test" -Recurse
-        Add-Content "$r\hs_test\config.cpp" "class HS_Part_$part {};$(if ($Quick) { ' class HS_Quick {};' })" -Encoding ascii
+        Add-Content "$r\hs_test\config.cpp" "class HS_Part_$part {};$(if ($Quick) { ' class HS_Quick {};' })$(if ($Script) { ' HS_script = ' + [char]34 + $Script + [char]34 + ';' })" -Encoding ascii
         $map = if ($part -eq 'antistasi') { 'Stratis' } else { $Map } # 'antistasi' changes from Stratis to the Green Sea campaign by itself
         if ($map -ne 'Stratis') { Rename-Item "$r\hs_test\HS_Test.Stratis" "HS_Test.$map"; $q = "$r\hs_test\config.cpp"; [IO.File]::WriteAllText($q, [IO.File]::ReadAllText($q).Replace('HS_Test.Stratis', "HS_Test.$map")) }
         & "$tools\FileBank\FileBank.exe" -property prefix=hs_test -dst "$r\@t\addons" "$r\hs_test" | Out-Null
@@ -67,12 +68,16 @@ try {
     $open = [Collections.ArrayList]@($Parts)
     while ($open.Count -and $clock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
         Start-Sleep 1
+        if ($Script -eq 'swings') { # the game stops saving pictures once its folder holds 250 MB
+            New-Item -ItemType Directory -Force "$run\film" | Out-Null
+            Get-ChildItem "$run\single\p\Users\hsplayer\Screenshots" -Filter *.png -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | ForEach-Object -Begin { $still = $null } { if ($null -eq $still) { $still = $_.LastWriteTime -lt (Get-Date).AddSeconds(-1.5) }; if ($still) { $_ } } | Move-Item -Destination "$run\film" -ErrorAction SilentlyContinue
+        }
         # pictures of the hidden window, menus included
         $log = Get-ChildItem "$run\player\p", "$run\campaign\p" -Filter *.rpt -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($log -and -not $Show) { foreach ($m in Select-String -Path $log.FullName -Pattern 'HSTEST UIPIC (\w+)') { $n = $m.Matches[0].Groups[1].Value; if (-not $shot[$n]) { $shot[$n] = 1; [HiddenDesktop]::Picture($client, "$($log.DirectoryName)\ui_$n.png") } } }
         foreach ($part in @($open)) {
             $log = Get-ChildItem "$run\$part\$(@{ world = 's'; player = 'p'; antistasi = 's'; ai = 's'; trees = 's'; campaign = 'p'; big = 's'; single = 'p' }[$part])" -Filter *.rpt | Select-Object -First 1
-            if ($servers[$part].HasExited -or ($log -and (Select-String -Path $log.FullName -Pattern 'HSTEST finished' -Quiet))) { "$part done at $([int]$clock.Elapsed.TotalSeconds) s"; $open.Remove($part) }
+            if ($servers[$part].HasExited -or ($log -and (Select-String -Path $log.FullName -Pattern 'HSTEST finished|Error Missing' -Quiet))) { "$part done at $([int]$clock.Elapsed.TotalSeconds) s"; $open.Remove($part) }
         }
     }
     foreach ($part in $open) { "$part did NOT finish" }
@@ -86,4 +91,4 @@ foreach ($part in $Parts) {
         if ($bad) { '--- problems'; $bad | ForEach-Object { $_.Line; $_.Context.PostContext } }
     }
 }
-Get-ChildItem "$run\player\p" -Recurse -Filter *.png -ErrorAction SilentlyContinue | ForEach-Object FullName
+Get-ChildItem "$run\player\p", "$run\single\p" -Recurse -Filter *.png -ErrorAction SilentlyContinue | ForEach-Object FullName

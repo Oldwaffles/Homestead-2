@@ -65,6 +65,10 @@ Cameras with a TV, alarm and searchlight, tripwire flares, bell or siren, combin
 
 Music radio, bar, arcade, shooting range, trophy wall (with the fish from stage 4), whiteboard, fireworks. Balance, full server test. Workshop only when Matt says so.
 
+## Stage 7: deep polish (Matt, 1 Jan 2027)
+
+One pass over everything once stage 6 is in: the saved-up small wishes, models, textures, sounds and menus made to match, balance, a big base on a full server with Matt's usual mods. Bugs and anything that looks broken are still fixed in their own stage.
+
 ## Ideas not placed yet
 
 Supply runs, rare parts at enemy bases.

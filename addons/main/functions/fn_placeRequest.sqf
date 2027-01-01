@@ -9,7 +9,7 @@ if (_why != "") exitWith { ["HS_give", [[[_item, 1]], _why], _who] call CBA_fnc_
 private _new = createVehicle [_class, ASLToATL _at, [], 0, "CAN_COLLIDE"];
 _new setVectorDirAndUp [_dir, _up];
 _new setPosWorld _at;
-if (getText (configOf _new >> "hs_kind") == "deco") then { _new enableSimulationGlobal false };
+if (getText (configOf _new >> "hs_kind") == "deco" && { getNumber (configOf _new >> "hs_store") == 0 }) then { _new enableSimulationGlobal false }; // not crates: nothing can be taken out of a frozen one
 if (_class == "HS_Generator") then { _new setVariable ["hs_fuel", 0, true] };
 ["HS_placed", [_new, _who]] call CBA_fnc_globalEvent;
 call HS_fnc_powerTick;

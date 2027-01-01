@@ -20,7 +20,8 @@ if ((_pick select [0, 5]) == "shop:") exitWith {
     private _price = round (getNumber (_cfg >> "price") * HS_shopPrice) * _times;
     if (player getVariable ["moneyX", 0] < _price) exitWith { ["You can't afford that"] call CBA_fnc_notify };
     [-_price] call A3A_fnc_resourcesPlayer;
-    [configName _cfg, getNumber (_cfg >> "count") * _times] call HS_fnc_give;
+    private _where = [configName _cfg, getNumber (_cfg >> "count") * _times] call HS_fnc_give;
+    [format ["+%1 %2 (%3)", getNumber (_cfg >> "count") * _times, getText (configFile >> "CfgWeapons" >> configName _cfg >> "displayName"), _where]] call CBA_fnc_notify;
     call HS_fnc_menuFill;
 };
 private _cfg = configFile >> "CfgHomestead" >> "Recipes" >> _pick;
@@ -38,8 +39,8 @@ player playMoveNow "AinvPknlMstpSnonWnonDnon_medic_1";
     player switchMove "";
     private _ok = [_needs, [_cfg, _times], {
         params ["_cfg", "_times"];
-        [configName _cfg, getNumber (_cfg >> "count") * _times] call HS_fnc_give;
-        [format ["+%1 %2", getNumber (_cfg >> "count") * _times, getText (configFile >> "CfgWeapons" >> configName _cfg >> "displayName")]] call CBA_fnc_notify;
+        private _where = [configName _cfg, getNumber (_cfg >> "count") * _times] call HS_fnc_give;
+        [format ["+%1 %2 (%3)", getNumber (_cfg >> "count") * _times, getText (configFile >> "CfgWeapons" >> configName _cfg >> "displayName"), _where]] call CBA_fnc_notify;
         ["open"] call HS_fnc_menu;
     }] call HS_fnc_pay;
     if (!_ok) then { ["You don't have the materials any more"] call CBA_fnc_notify };

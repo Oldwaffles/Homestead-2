@@ -1,0 +1,33 @@
+A3OB 2.5.1 (MrClock, GPL 3), io/import_rtm.py: what was changed so that it loads animations in Blender 5
+
+@@ -80,7 +80,7 @@ def build_frame_mapping(operator, rtm_0101):
+     return frames
+ 
+ 
+-def build_fcurves(action, pose_bone):
++def build_fcurves(action, pose_bone):  # changed for Blender 5: action.fcurves is gone
+     rot_mode = "rotation_euler"
+     channel_count = 3
+     if pose_bone.rotation_mode == 'QUATERNION':
+@@ -98,7 +98,7 @@ def build_fcurves(action, pose_bone):
+             (path_rot, channel_count, pose_bone.name),
+             (path_scale, 3, pose_bone.name)]
+     
+-    fcurves = [action.fcurves.new(prop, index=channel, action_group=grpname)
++    fcurves = [action.fcurve_ensure_for_datablock(pose_bone.id_data, prop, index=channel, group_name=grpname)
+                 for prop, nbr_channels, grpname in props for channel in range(nbr_channels)]
+ 
+     return fcurves
+@@ -113,10 +113,11 @@ def store_keyframes(dictionary, frame_idx, iterator):
+ 
+ 
+ def add_keyframes(action, fcurves, dictionary):
++    lookup = {(fc.data_path, fc.array_index): fc for fc in fcurves}
+     for fc_key, key_values in dictionary.items():
+         data_path, index = fc_key
+ 
+-        fcurve = action.fcurves.find(data_path=data_path, index=index)
++        fcurve = lookup[(data_path, index)]
+         num_keys = len(key_values) // 2
+         fcurve.keyframe_points.add(num_keys)
+         fcurve.keyframe_points.foreach_set('co', key_values)

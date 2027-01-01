@@ -117,6 +117,7 @@ HS_ghostPut = true;
 ["then it swings again", (call _live) isEqualTo ["Swing"], str (call _live)] call HS_check;
 // the hammer: the left arm hangs, and a hammer held low comes up before it strikes
 [] call {
+    ["with the axe the trigger finger goes round the handle", [{ toLower gestureState player == "hs_axehold" }, 4] call _wait, gestureState player] call HS_check;
     player removeWeapon "HS_Axe"; player addWeapon "HS_Hammer"; player selectWeapon "HS_Hammer";
     ["with the hammer out the left arm hangs", [{ toLower gestureState player == "hs_hammerhold" }, 6] call _wait, format ["%1, %2", gestureState player, animationState player]] call HS_check;
     ["the click swings the hammer too", (call _live) isEqualTo ["Swing"], str (call _live)] call HS_check;

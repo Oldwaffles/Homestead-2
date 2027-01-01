@@ -23,13 +23,14 @@ if (!hasInterface) exitWith {};
     _who playGesture _swing;
     [{ if (alive _this) then { playSound3D ["\hs\main\data\hs_swish.wav", _this, false, eyePos _this, 1.4, 0.9 + random 0.2, 25, 0, true] } }, _who, 0.42] call CBA_fnc_waitAndExecute;
 }] call CBA_fnc_addEventHandler;
-// whoever has the hammer in hand lets the left arm hang. Every machine sees to the people close to it, so nothing is sent.
+// whoever has the hammer in hand lets the left arm hang, and with either tool the trigger finger goes round the handle. Every machine sees to the people close to it, so nothing is sent.
 [{
     {
         private _now = toLower gestureState _x;
-        private _hold = currentWeapon _x == "HS_Hammer" && { alive _x } && { isNull objectParent _x } && { "sraswpst" in toLower animationState _x } && { !("slowwpst" in toLower animationState _x) } && { stance _x in ["STAND", "CROUCH"] } && { lifeState _x != "INCAPACITATED" }; // not while it is being drawn or held low
-        if (_hold && { !(_now in ["hs_hammer", "hs_hammerwalk", "hs_hammerhold"]) }) then { _x playGesture "HS_HammerHold" };
-        if (!_hold && { _now == "hs_hammerhold" }) then { _x playActionNow "GestureEmpty" };
+        private _mine = ["", "HS_HammerHold", "HS_AxeHold"] select ((["HS_Hammer", "HS_Axe"] find currentWeapon _x) + 1);
+        private _hold = _mine != "" && { alive _x } && { isNull objectParent _x } && { "sraswpst" in toLower animationState _x } && { !("slowwpst" in toLower animationState _x) } && { stance _x in ["STAND", "CROUCH"] } && { lifeState _x != "INCAPACITATED" }; // not while it is being drawn or held low
+        if (_hold && { _now != toLower _mine } && { !(_x call HS_swinging) }) then { _x playGesture _mine };
+        if (!_hold && { _now in ["hs_hammerhold", "hs_axehold"] }) then { _x playActionNow "GestureEmpty" };
     } forEach (allPlayers select { _x distance player < 150 });
 }, 0.1] call CBA_fnc_addPerFrameHandler;
 ["HS_chipped", {

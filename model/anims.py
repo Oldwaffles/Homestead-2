@@ -142,6 +142,9 @@ HAMMER = (0.90, 0.43, {
 })
 HANG, ROLL = np.array((-0.075, -0.505, 0.075)), 0                         # where the left hand hangs, from its shoulder; and how far the hand is turned
 
+# the pistol stance has the right index finger straight along the gun: [where the joint is, how far it is curled, in degrees round x, y and z], like the finger next to it
+FINGER = {"1": ((0.6507, 0.0046, -0.0378), (-20, -10, 74)), "2": ((0.6786, -0.0223, -0.0280), (-5, 5, 72)), "3": ((0.6953, -0.0384, -0.0221), (-4, 4, 47))}
+
 
 def use(move):
     global LONG, HIT, TRACKS
@@ -278,7 +281,10 @@ def swing(names, frames, N, whole=True, roll=None):
 if __name__ == "__main__":
     out, arma = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else r"E:\Program Files (x86)\Steam\steamapps\common\Arma 3"
     d = list(pbo(os.path.join(arma, "Addons", "anims_f_data.pbo"), r"ras.pst.amovpercmstpsraswpstdnon\.rtm$").values())[0]
-    names, frames = load(d)
+    names, frames = load(d); frames[0] = list(frames[0])
+    for joint, (at, curl) in FINGER.items():                            # round the handle, not on a trigger
+        half = math.radians(np.linalg.norm(curl)) / 2; r = mat((*(unit(curl) * math.sin(half)), math.cos(half), 0, 0, 0))[:3, :3]
+        q = quat(rigid(r, at, at)); frames[0][names.index("righthandindex" + joint)] = tuple(q)
     for name, whole, move in (("hs_swing", True, AXE), ("hs_swing_walk", False, AXE), ("hs_hammer", True, HAMMER), ("hs_hammer_walk", False, HAMMER), ("hs_hammer_hold", False, HAMMER)):
         use(move)
         N = int(LONG * 60) + 1; times = [i / (N - 1) for i in range(N)]; body = b""

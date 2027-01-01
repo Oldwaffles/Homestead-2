@@ -104,7 +104,8 @@ class CfgGesturesMale
 {
     class BlendAnims
     {
-        HS_leftArm[] = {"LeftShoulder", 1, "LeftArm", 1, "LeftArmRoll", 1, "LeftForeArm", 1, "LeftForeArmRoll", 1, "LeftHand", 1, "LeftHandThumb1", 1, "LeftHandThumb2", 1, "LeftHandThumb3", 1, "LeftHandIndex1", 1, "LeftHandIndex2", 1, "LeftHandIndex3", 1, "LeftHandMiddle1", 1, "LeftHandMiddle2", 1, "LeftHandMiddle3", 1, "LeftHandRing1", 1, "LeftHandRing2", 1, "LeftHandRing3", 1, "LeftHandPinky1", 1, "LeftHandPinky2", 1, "LeftHandPinky3", 1, "LeftHandRing", 1};
+        HS_finger[] = {"RightHandIndex1", 1, "RightHandIndex2", 1, "RightHandIndex3", 1}; // the trigger finger: round the handle
+        HS_leftArm[] = {"RightHandIndex1", 1, "RightHandIndex2", 1, "RightHandIndex3", 1, "LeftShoulder", 1, "LeftArm", 1, "LeftArmRoll", 1, "LeftForeArm", 1, "LeftForeArmRoll", 1, "LeftHand", 1, "LeftHandThumb1", 1, "LeftHandThumb2", 1, "LeftHandThumb3", 1, "LeftHandIndex1", 1, "LeftHandIndex2", 1, "LeftHandIndex3", 1, "LeftHandMiddle1", 1, "LeftHandMiddle2", 1, "LeftHandMiddle3", 1, "LeftHandRing1", 1, "LeftHandRing2", 1, "LeftHandRing3", 1, "LeftHandPinky1", 1, "LeftHandPinky2", 1, "LeftHandPinky3", 1, "LeftHandRing", 1};
     };
     class Default;
     class States
@@ -136,6 +137,10 @@ class CfgGesturesMale
         {
             file = "\hs\main\data\hs_hammer_hold.rtm";
             speed = -1; looped = 1; mask = "HS_leftArm"; hs_lands = 0; disableWeapons = 0; enableOptics = 1;
+        };
+        class HS_AxeHold: HS_HammerHold // only the finger: both hands are on the axe already
+        {
+            mask = "HS_finger";
         };
     };
 };

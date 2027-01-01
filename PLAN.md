@@ -92,7 +92,7 @@ Matt: a bigger base should not need more and more workbenches spread out, and bu
 
 Matt: hammer yes, but how do high walls and ceilings work? Small kits that fit in a backpack for small builds, bulk kits for big ones. Frames yes, only 2 or 3 hits. Bulk kits ride on big open-backed trucks without seats: stacks of 2, 4 in all, or only 2 if that is unbalanced.
 
-Proposed by Claude, waiting for a yes:
+**Matt said yes to this whole system on 1 Jan 2027:**
 - **Small kit**: one piece, as now. Needs no planks on the spot; also goes up as a frame.
 - **Bulk kit = pallet**: a real object, too heavy to carry, made at the bench. Building pallet 30 planks (15 logs, about 5 trees, 10 walls). It shrinks as the hammer uses it. Perimeter pallet and hut pallet are further ideas.
 - **Truck**: 4 pallets = 120 planks = about 20 trees = 40 walls. Start with 4, make it a setting. To check: which open trucks the game and Antistasi have, and how pallets sit on them.
@@ -101,3 +101,20 @@ Proposed by Claude, waiting for a yes:
 - **Hammer slot**: shares the pistol slot with the axe; picking a piece takes the hammer out, looking for a tree the axe. Open: works that way in practice?
 - **Menu**: design 1 plus a Bulk kits tab, "Wood in reach" along the bottom, and a bar with the pieces while building (Ctrl + wheel switches piece without opening the menu). Drawings: `pictures/menu_v2_*.jpg`.
 - Suggested order: menu and hammer with frames first, then pallets and trucks, then the scaffold. Try each before the next.
+
+### Step 1 of 3: new menu, hammer and frames. Done means (list not yet confirmed by Matt):
+
+1. The menu looks like `menu_v2_building.jpg`: tiles, icon tabs down the side, one menu for making and placing. Only tabs that hold something show; Bulk kits comes with step 2.
+2. Everything the old menu could do still works: make 1 or 5, shop, why something can't be made, which workbench is missing.
+3. A hammer is made at the workbench. With it in hand you build anywhere, without a workbench close by, from planks on you and in crates and unlocked vehicles in reach.
+4. Placing puts up a bare frame that costs nothing. Walls and floors close after 2 hits, perimeter walls and gates after 3; the first hit takes the wood. Furniture goes up at once. Friends can hammer each other's frames.
+5. Small kits still work, without planks on the spot.
+6. A ceiling can be hammered from the floor below.
+7. The bar with pieces shows while building; Ctrl + wheel switches piece.
+8. Axe and hammer swap by themselves and never lose the player's own pistol.
+9. Unfinished frames survive a save and restart, and are limited per player.
+10. Works in single player and on a dedicated server, with friends joining late; bases from older saves still load.
+
+Preview for Matt before finishing: two or three looks for the hammer and for the frame, and the hammer swing.
+
+Step 2: pallets and trucks. Step 3: scaffold. Matt tries each step before the next.

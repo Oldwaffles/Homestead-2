@@ -21,8 +21,9 @@ private _film = { params ["_swing", "_view", "_first", "_last"];
 };
 setAccTime 0.05;
 { _x params ["_swing", "_name", "_from", "_to"];
+    { _x hideObject (_name == "front") } forEach (nearestTerrainObjects [player, [], 7, false]); // from the front the tree would hide the person
     if (_from isEqualTo []) then { _cam cameraEffect ["terminate", "back"] } else { _cam cameraEffect ["internal", "back"]; _cam camSetPos (player modelToWorld _from); _cam camSetTarget (player modelToWorld _to); _cam camSetFov 0.75; _cam camCommit 0 };
     private _w = diag_tickTime + 1; waitUntil { diag_tickTime > _w }; [_swing, _name, 0, 41] call _film; [_swing, _name, 42, 85] call _film;
-} forEach [["HS_Swing", "side", [2.1, 0.9, 1.5], [0, 0.35, 1.0]], ["HS_Swing", "behind", [-0.9, -2.0, 1.75], [0.1, 0.6, 1.15]], ["HS_Swing", "eyes", [], []]];
+} forEach [["HS_Swing", "side", [2.1, 0.9, 1.5], [0, 0.35, 1.0]], ["HS_Swing", "front", [1.1, 2.1, 1.6], [0.1, 0.25, 1.1]], ["HS_Swing", "eyes", [], []]];
 setAccTime 1;
 "finished" call HS_log;

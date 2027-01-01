@@ -110,20 +110,22 @@ JOINT = {"rightarm": (0.203, 0.477, -0.05), "leftarm": (-0.203, 0.476, -0.05), "
 HANDLE, EDGE = np.array((0.276, 0.878, 0.391)), np.array((0.0, -0.407, 0.9135))      # the axe in the ready stance: up the handle, and where the stone's edge points
 
 # One track for each part: (seconds, value). They don't share their key times, or the swing would stop and start like a machine.
-# The axe goes up over the right shoulder, comes down on a slant and is laid flat by the wrists just before it lands.
+# Like a bat: the body turns, the hands travel round it, and the head of the axe trails behind them. It starts high by the right shoulder, falls all the way
+# round and lies flat as it lands. Little goes straight forwards or back, and nothing waits at the top: one part turns round while the next still goes on.
 LONG, HIT = 1.30, 0.62
 TRACKS = {
-    "hips": [(0, 0), (0.10, -3), (0.33, 18), (0.40, 18), (0.58, -12), (0.70, -17), (0.92, -6), (1.17, 1.5), (LONG, 0)],                      # degrees to the right
-    "back": [(0, 0), (0.13, -4), (0.41, 24), (0.46, 24), (0.62, -8), (0.74, -16), (0.96, -4), (1.19, 2), (LONG, 0)],                         # on top of the hips
-    "lean": [(0, 0), (0.12, 4), (0.40, -7), (0.45, -6), (0.63, 13), (0.73, 17), (0.95, 7), (1.18, -1.5), (LONG, 0)],                         # forwards
-    "side": [(0, 0), (0.12, 2), (0.39, -9), (0.45, -8), (0.62, 7), (0.73, 10), (0.96, 1), (1.18, -1), (LONG, 0)],                            # towards the left
-    "shift": [(0, (0, 0, 0)), (0.12, (-0.01, -0.03, 0.01)), (0.37, (0.05, 0.005, -0.055)), (0.43, (0.05, 0.00, -0.045)), (0.63, (-0.03, -0.105, 0.075)), (0.72, (-0.035, -0.12, 0.085)), (0.96, (-0.01, -0.04, 0.02)), (1.18, (0, 0.004, -0.004)), (LONG, (0, 0, 0))],  # the hips, in metres
-    "heel": [(0, 0), (0.42, 0), (0.62, 16), (0.72, 22), (0.96, 6), (1.14, 0), (LONG, 0)],                                                    # the right heel comes up as the weight goes left
-    "hand": [(0, (0, 0, 0)), (0.12, (-0.02, -0.06, 0.02)), (0.27, (0.10, 0.03, -0.12)), (0.44, (0.25, 0.04, -0.29)), (0.49, (0.255, 0.035, -0.28)), (0.56, (0.13, -0.02, -0.10)), (HIT, (-0.04, -0.17, 0.03)), (0.71, (-0.055, -0.19, 0.03)), (0.82, (0.01, -0.18, -0.06)), (0.97, (0.045, -0.10, -0.09)), (1.16, (0.01, 0.02, -0.01)), (LONG, (0, 0, 0))],
-    "up": [(0, None), (0.12, (0.14, 0.76, 0.63)), (0.27, (0.40, 0.91, 0.02)), (0.44, (0.48, 0.76, -0.44)), (0.49, (0.55, 0.70, -0.46)), (0.555, (0.80, 0.50, 0.30)), (0.59, (0.52, 0.24, 0.80)), (HIT, (0.00, 0.06, 1.0)), (0.71, (-0.04, 0.03, 1.0)), (0.82, (0.10, 0.28, 0.95)), (0.97, (0.22, 0.60, 0.77)), (1.16, (0.27, 0.90, 0.33)), (LONG, None)],   # where the handle points
-    "edge": [(0, None), (0.27, (-0.10, 0.05, 0.99)), (0.44, (-0.10, 0.45, 0.88)), (0.49, (-0.15, 0.40, 0.90)), (0.555, (-0.40, -0.55, 0.73)), (HIT, (-0.96, -0.28, 0.02)), (0.71, (-0.96, -0.28, 0.0)), (0.84, (-0.70, -0.62, 0.30)), (0.98, (-0.25, -0.60, 0.76)), (1.16, None), (LONG, None)],
-    "slide": [(0, 0), (0.30, -0.06), (HIT, -0.09), (0.84, -0.08), (1.14, 0), (LONG, 0)],                                                     # the left hand, along the handle
+    "hips": [(0, 0), (0.09, -3), (0.34, 24), (0.60, -14), (0.74, -19), (0.96, -7), (1.18, 1.5), (LONG, 0)],                                  # degrees to the right
+    "back": [(0, 0), (0.12, -4), (0.42, 30), (0.63, -10), (0.78, -16), (1.00, -5), (1.20, 2), (LONG, 0)],                                    # on top of the hips
+    "lean": [(0, 0), (0.16, 1), (0.64, 3), (0.78, 4), (1.00, 1.5), (LONG, 0)],                                                              # forwards
+    "side": [(0, 0), (0.12, 2), (0.39, -11), (0.62, 9), (0.76, 13), (0.99, 2), (1.19, -1), (LONG, 0)],                                       # towards the left
+    "shift": [(0, (0, 0, 0)), (0.11, (-0.015, -0.015, 0)), (0.36, (0.075, 0.0, 0.01)), (0.62, (-0.045, -0.085, 0.0)), (0.74, (-0.06, -0.10, 0.0)), (0.98, (-0.02, -0.035, 0.0)), (1.18, (0, 0.004, 0)), (LONG, (0, 0, 0))],  # the hips, in metres
+    "heel": [(0, 0), (0.40, 0), (0.62, 20), (0.75, 30), (0.98, 8), (1.15, 0), (LONG, 0)],                                                    # the right heel comes up as the weight goes left
+    "hand": [(0, (0, 0, 0)), (0.11, (-0.03, -0.04, 0.0)), (0.27, (0.16, 0.01, -0.09)), (0.42, (0.29, 0.02, -0.20)), (0.51, (0.26, 0.005, -0.12)), (0.57, (0.13, -0.09, -0.01)), (HIT, (-0.04, -0.19, 0.01)), (0.72, (-0.07, -0.215, 0.01)), (0.84, (0.01, -0.20, -0.05)), (0.99, (0.05, -0.10, -0.06)), (1.17, (0.01, 0.015, 0)), (LONG, (0, 0, 0))],
+    "up": [(0, None), (0.12, (0.10, 0.84, 0.53)), (0.27, (0.33, 0.94, 0.05)), (0.40, (0.45, 0.84, -0.30)), (0.49, (0.74, 0.60, -0.32)), (0.555, (0.92, 0.36, 0.14)), (0.59, (0.68, 0.17, 0.71)), (HIT, (0.02, 0.02, 1.0)), (0.72, (-0.05, 0.0, 1.0)), (0.84, (0.10, 0.24, 0.96)), (0.99, (0.24, 0.60, 0.76)), (1.17, (0.27, 0.90, 0.33)), (LONG, None)],   # where the handle points
+    "edge": [(0, None), (0.27, (-0.20, 0.0, 0.98)), (0.40, (-0.25, 0.20, 0.95)), (0.49, (-0.25, -0.15, 0.95)), (0.555, (-0.30, -0.45, 0.84)), (HIT, (-0.96, -0.27, 0.02)), (0.72, (-0.96, -0.27, 0.0)), (0.86, (-0.70, -0.62, 0.30)), (1.00, (-0.25, -0.60, 0.76)), (1.17, None), (LONG, None)],
+    "slide": [(0, 0), (0.30, -0.06), (HIT, -0.09), (0.86, -0.08), (1.15, 0), (LONG, 0)],                                                     # the left hand, along the handle
 }
+SOFT = {"hips": 0.030, "back": 0.030, "lean": 0.035, "side": 0.030, "shift": 0.030, "heel": 0.025, "hand": 0.014, "up": 0.010, "edge": 0.012, "slide": 0.03}   # how far (s) each track is rounded off
 LOOK = 0.68                                                                                                                                 # how much the eyes stay on the tree; the rest moves with the body
 unit = lambda v: np.array(v, float) / np.linalg.norm(v)
 
@@ -170,8 +172,14 @@ def swing(names, frames, N, whole=True, roll=None):
     def world(n, l): return (world(CHAIN[n], l) if n in CHAIN else np.eye(4)) @ l[n]
     W0 = {n: world(n, L) for n in L if n in CHAIN or n == "pelvis"}
     P = {n: (W0[n] @ np.array(JOINT[n] + (1,)))[:3] for n in JOINT}; grip = P["righthand"]
+    fine = np.linspace(-0.15, LONG + 0.15, 1001); tracks = {}
+    for name, k in TRACKS.items():
+        rest = {"up": HANDLE, "edge": EDGE}.get(name); ks, vs = [a for a, _ in k], [rest if b is None else b for _, b in k]
+        v = np.array([smooth(ks, vs, min(max(x, 0), LONG)) for x in fine], float).reshape(len(fine), -1)
+        w = np.exp(-((fine[:, None] - fine[None]) / SOFT[name]) ** 2 / 2); soft = w @ v / w.sum(1)[:, None]
+        ends = np.clip(np.minimum(fine, LONG - fine) / 0.08, 0, 1)[:, None]; tracks[name] = v + (soft - v) * ends      # begins and ends exactly in the stance
     def track(name, t):
-        k = TRACKS[name]; rest = {"up": HANDLE, "edge": EDGE}.get(name); return smooth([a for a, _ in k], [rest if b is None else b for _, b in k], t)
+        v = tracks[name]; r = np.array([np.interp(t, fine, v[:, c]) for c in range(v.shape[1])]); return r if len(r) > 1 else float(r[0])
     def limb(new, top, mid, end, tops, mids, a0, b0, hint, turned):
         """Bend a limb so that its end is where new[end] already is."""
         e, far = elbow(a0, b0, np.linalg.norm(P[mid] - P[top]), np.linalg.norm(P[end] - P[mid]), hint)
@@ -189,6 +197,7 @@ def swing(names, frames, N, whole=True, roll=None):
         c = np.array((sg * 0.03, 0.46, -0.01, 1)); c = (W0[s + "shoulder"] @ c)[:3]; a = unit(P[s + "hand"] - c); b = unit((np.linalg.inv(T) @ np.append(wr, 1))[:3] - c)
         ax = np.cross(a, b); n = np.linalg.norm(ax); ang = math.degrees(math.atan2(n, a @ b)) * 0.33
         return T @ turn(ax / n, min(ang, 16), c) if n > 1e-5 else T
+    spine = unit(P["neck"] - P["spine1"])                                                            # the back turns round itself: round an upright line the bent chest would go back and forth
     F0 = frame(HANDLE, EDGE); out = []; worst = 0; bend = {"right": 0, "left": 0}; best = []; palm = (P["righthand"] + P["lefthand"]) / 2 + np.array((0, 0, 0.08))
     for i in range(N):
         t = i / (N - 1) * LONG; new = dict(W0); hips, back = track("hips", t), track("back", t)
@@ -198,7 +207,7 @@ def swing(names, frames, N, whole=True, roll=None):
         else: back = back + 0.8 * hips
         hip = T; new["pelvis"] = T @ W0["pelvis"]; new["spine"] = T @ W0["spine"]
         for b in ("spine1", "spine2", "spine3"):
-            T = T @ turn((0, 1, 0), back / 3, P[b]) @ turn((1, 0, 0), (track("lean", t) + 2 * jolt) / 3, P[b]) @ turn((0, 0, 1), track("side", t) / 3, P[b]); new[b] = T @ W0[b]
+            T = T @ turn(spine, back / 3, P[b]) @ turn((1, 0, 0), (track("lean", t) + 2 * jolt) / 3, P[b]) @ turn((0, 0, 1), track("side", t) / 3, P[b]); new[b] = T @ W0[b]
         new["weapon"] = T @ W0["weapon"]                                                          # a rifle on the back stays on the back
         for b, part in (("neck", 0.5), ("neck1", 0.5), ("head", 1.0)):
             p = P["neck"] if b != "head" else P["head"]; q = (T @ np.append(p, 1))[:3]

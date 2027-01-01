@@ -99,4 +99,21 @@ Only written down, nothing is worked on until Matt says so.
 - 33, 36: a dark floodlight offers "No power: why?", an empty generator "No fuel: how to fill it", and a lit lantern has a bright spot you can see by day.
 - 27: the old swing moved the weapon bone, which is what a slung rifle hangs on. The new swings keep it on the back.
 - 25 ("No ammo"): not explained, not worked on.
-- 37: Matt picked B (from the side) and asked for more movement and flow in both views. Done: hips, back, hands and axe head each have their own timing, the legs bend with the feet planted, and the blade bites and is worked loose (`pictures/axe_swing_final.mp4`). Matt liked it and asked for a more downward arc, less stiffness and more feel in the turn from upright to flat, still landing level. Done: the axe starts higher, falls on a slant, the wrists lay it flat in the last 0.06 s, and the shoulders reach after the hands (`pictures/axe_swing_v2.mp4`). Waiting for Matt's verdict.
+- 37: Matt picked B (from the side) and asked for more movement and flow in both views. Done: hips, back, hands and axe head each have their own timing, the legs bend with the feet planted, and the blade bites and is worked loose (`pictures/axe_swing_final.mp4`). Matt liked it and asked for a more downward arc, less stiffness and more feel in the turn from upright to flat, still landing level. Done: the axe starts higher, falls on a slant, the wrists lay it flat in the last 0.06 s, and the shoulders reach after the hands (`pictures/axe_swing_v2.mp4`). Matt: still stiff, too much back and forth in the chest, not enough down; more like a baseball bat. Third round: the back turns round the spine instead of an upright line (chest 9 cm fore and aft, was 26), wider sweep, no pause at the top. Two versions filmed (`pictures/axe_swing_v3_A_B.mp4`): A wide (in `model/anims.py` and the build), B steeper (`build/anims_swing_B.py`). **Matt chose A.**
+
+## Menu (Matt, 1 Jan 2027)
+
+Matt wants it crisper and sleeker, tabs with small clean icons instead of one long list (more buildables are coming), and feels something is off about the place menu.
+
+Found by reading the code, not yet confirmed by Matt:
+- The Place tab only lists kits you already carry, so it is often empty, and it never shows a code lock (that is fitted with a scroll option).
+- Craft and place are two separate lists of the same things: make it in one, find it again in the other. After crafting, the menu comes back on Craft.
+- Every item has the same text there, "Pieces snap to each other", also furniture, which does not snap.
+- No groups, though the recipes have a group in config. Pictures of generator, floodlight, lantern, table and chair are photos from the game, the rest are ours.
+- Placing ends when the kits run out, without saying so.
+
+Three designs drawn (`pictures/menu_design_*.jpg`, source in `build/work/menu_designs`) plus a bar for placing. One menu for both: each thing has Craft and Place. **Matt chose design 1 (tiles, tabs down the side).**
+
+What Matt really meant by "off": how placing fits with the rest. "If I am building a big base and craft some walls, then walk outside of my workbench area?" Crafting works only within 6 m of a workbench, so a big base means walking back and forth with a few heavy kits at a time. Proposed: near a workbench (about 50 m) building pieces are placed straight from planks, each click takes its planks from you and the crates in that area; kits stay for building away from a workbench. Matt is not sure: keep the idea, look for ways without extra workbenches (see the ideas at the end of PLAN.md).
+
+**Open: one campaign test run of five failed (1 Jan 2027, swing A).** Right after the workbench was placed, both it and the car with the logs were out of the player's reach for the rest of the run, and the player later died although the test makes them invulnerable. The four runs after it passed (29 of 29). Not explained; the best guess is that the player was moved or respawned. `test/campaign.sqf` now writes lines starting with `watch:` for sudden moves, deaths and a missing bench: read those if it happens again.

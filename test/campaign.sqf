@@ -70,8 +70,19 @@ _car setPosATL (_f vectorAdd [9, -5, 0.3]); player setPosATL (_f vectorAdd [4, -
 ["HS_Kit_Workbench", "go", "build"] call _pick; sleep 1; HS_ghostPut = true;
 ["and placed with the axe still in hand", [{ (nearestObjects [player, ["HS_Workbench"], 10]) findIf { !(_x getVariable ["hs_ghost", false]) } >= 0 }, 5] call _wait, format ["%1, weapon %2", HS_ghostWhy, currentWeapon player]] call HS_check;
 player playActionNow "PutDown"; sleep 0.5;
+[] spawn { // writes down sudden moves, deaths and a bench that goes missing (a run on 1 Jan 2027 lost sight of bench and car, never explained)
+    private _bench = (nearestObjects [player, ["HS_Workbench"], 10]) param [0, objNull]; private _was = getPosATL player; private _me = player; private _gone = false;
+    (format ["watch: bench %1 at %2, player at %3", _bench, getPosATL _bench, _was]) call HS_log;
+    while { true } do {
+        sleep 0.1; private _now = getPosATL player;
+        if (_now distance _was > 8) then { (format ["watch: player moved from %1 to %2, %3 m from HQ", _was, _now, round (_now distance2D markerPos "Synd_HQ")]) call HS_log };
+        if (player != _me || { !alive player && { alive _me } }) then { (format ["watch: player was %1, is %2, alive %3", _me, player, alive player]) call HS_log; _me = player };
+        if (isNull _bench && { !_gone }) then { _gone = true; "watch: the bench is gone" call HS_log };
+        _was = _now;
+    };
+};
 private _made = { (([] call HS_fnc_have) getOrDefault [_this, 0]) };
-private _all = { params ["_what", "_want"]; private _tries = 0; while { (_what call _made) < _want && { _tries < 12 } } do { private _had = _what call _made; [_what, ["go", "go5"] select (_want - _had >= ([99, 10] select (_what == "HS_Plank")))] call _pick; [{ (_what call _made) > _had }, 14] call _wait; _tries = _tries + 1; if (_what call _made <= _had) then { (format ["%1 was not made: busy %2, %3 m from the bench, alive %4, anim %5, dialog %6", _what, HS_busy, player distance ((nearestObjects [player, ["HS_Workbench"], 60]) param [0, objNull]), alive player, animationState player, dialog]) call HS_log } }; closeDialog 1; (_what call _made) >= _want };
+private _all = { params ["_what", "_want"]; private _tries = 0; while { (_what call _made) < _want && { _tries < 12 } } do { private _had = _what call _made; [_what, ["go", "go5"] select (_want - _had >= ([99, 10] select (_what == "HS_Plank")))] call _pick; [{ (_what call _made) > _had }, 14] call _wait; _tries = _tries + 1; if (_what call _made <= _had) then { (format ["%1 was not made: busy %2, %3 m from the bench, alive %4, anim %5, dialog %6, player at %7, building spot %8, car at %9, benches on the map %10", _what, HS_busy, player distance ((nearestObjects [player, ["HS_Workbench"], 60]) param [0, objNull]), alive player, animationState player, dialog, getPosATL player, _f, getPosATL _car, (allMissionObjects "HS_Workbench") apply { getPosATL _x }]) call HS_log } }; closeDialog 1; (_what call _made) >= _want };
 (format ["load %1, on the ground: %2", load player, (nearestObjects [player, ["GroundWeaponHolder"], 6]) apply { getItemCargo _x }]) call HS_log;
 ["logs are sawn into 28 planks", ["HS_Plank", 28] call _all, str ([] call HS_fnc_have)] call HS_check;
 

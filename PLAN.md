@@ -76,3 +76,28 @@ Supply runs, rare parts at enemy bases.
 ## Left out on purpose
 
 Holding cell, guard posts, truck armour, aid station, electric fence, intel desk, guard dog.
+
+## Ideas: building a big base without a field of workbenches (1 Jan 2027, being discussed, nothing decided)
+
+Matt: a bigger base should not need more and more workbenches spread out, and building should look and feel immersive. Keep all of these for now.
+
+- **Workbench area**: within about 50 m of a bench, pieces are placed straight from planks; kits only for building elsewhere. Simple, but a big base still needs more benches.
+- **Hammer**: the bench makes a hammer and the planks; building itself happens with the hammer in hand, anywhere. One bench per base, for good.
+- **Frames**: placing puts up a bare frame, which you and friends then hammer shut, plank by plank. Could be laid out in advance as a plan of the whole base.
+- **Lumber pile**: a real stack of planks you put down where you work; it shrinks as you build. Pieces take their wood from piles, crates and trucks close by.
+- **Work truck**: a truck with a bench and wood in the back is a workshop on wheels, also for outposts.
+- Open: the axe already fills the pistol slot. A separate hammer, or one tool with an edge and a blunt back?
+
+### Matt's direction (1 Jan 2027): all four together, with tweaks
+
+Matt: hammer yes, but how do high walls and ceilings work? Small kits that fit in a backpack for small builds, bulk kits for big ones. Frames yes, only 2 or 3 hits. Bulk kits ride on big open-backed trucks without seats: stacks of 2, 4 in all, or only 2 if that is unbalanced.
+
+Proposed by Claude, waiting for a yes:
+- **Small kit**: one piece, as now. Needs no planks on the spot; also goes up as a frame.
+- **Bulk kit = pallet**: a real object, too heavy to carry, made at the bench. Building pallet 30 planks (15 logs, about 5 trees, 10 walls). It shrinks as the hammer uses it. Perimeter pallet and hut pallet are further ideas.
+- **Truck**: 4 pallets = 120 planks = about 20 trees = 40 walls. Start with 4, make it a setting. To check: which open trucks the game and Antistasi have, and how pallets sit on them.
+- **Frames**: cost nothing and can be laid out ahead; the first hit takes the wood. 2 hits for walls and floors, 3 for perimeter walls and gates, none for furniture. Limit on unfinished frames per player.
+- **High up**: reach of one storey from where you stand (about 5 m), so a ceiling is hammered from below, and that floor is where you stand for the next storey. For tall outside walls a small wooden scaffold, folded up again with everything back.
+- **Hammer slot**: shares the pistol slot with the axe; picking a piece takes the hammer out, looking for a tree the axe. Open: works that way in practice?
+- **Menu**: design 1 plus a Bulk kits tab, "Wood in reach" along the bottom, and a bar with the pieces while building (Ctrl + wheel switches piece without opening the menu). Drawings: `pictures/menu_v2_*.jpg`.
+- Suggested order: menu and hammer with frames first, then pallets and trucks, then the scaffold. Try each before the next.

@@ -25,9 +25,8 @@ private _find = compile preprocessFileLineNumbers '\hs_test\reach.sqf';
 private _go = { params ["_p", "_dir"]; player setPosASL _p; player setDir _dir; player setVelocity [0, 0, 0] };
 private _pick = { // choose something in the menu and press its button
     params ["_what", ["_button", "go"], ["_tab", "craft"]];
-    closeDialog 1; sleep 0.2; HS_tab = _tab; ["open"] call HS_fnc_menu; sleep 0.3;
-    private _l = (findDisplay 86100) displayCtrl 86103; private _seen = false;
-    for "_i" from 0 to lbSize _l - 1 do { if (_l lbData _i == _what) then { _l lbSetCurSel _i; _seen = true } };
+    closeDialog 1; sleep 0.2; if (_tab == "build") then { _button = "place" };
+    private _seen = ["show", _what] call HS_fnc_menu; sleep 0.3;
     if (_seen) then { [_button] call HS_fnc_menu } else { ("not in the menu: " + _what) call HS_log };
     _seen
 };

@@ -43,9 +43,7 @@ player setPosATL _f; player setDir 0;
 sleep 1;
 private _craft = {
     params ["_what", ["_five", false]];
-    closeDialog 1; sleep 0.3; HS_tab = "craft"; ["open"] call HS_fnc_menu; sleep 0.2;
-    private _l = (findDisplay 86100) displayCtrl 86103;
-    for "_i" from 0 to lbSize _l - 1 do { if (_l lbData _i == _what) then { _l lbSetCurSel _i } };
+    closeDialog 1; sleep 0.3; ["show", _what] call HS_fnc_menu; sleep 0.2;
     [["go", "go5"] select _five] call HS_fnc_menu;
 };
 ["HS_Kit_Workbench"] call _craft;
@@ -190,7 +188,27 @@ player setPosASL (_base modelToWorldWorld [-1, 7, -0.3]); player setDir (getDir 
     HS_tab = _x; ["open"] call HS_fnc_menu; sleep 0.4;
     [format ["menu opened on '%1': no tab button has the focus", _x], !isNull findDisplay 86100 && { ctrlIDC focusedCtrl findDisplay 86100 == 86103 }, str ctrlIDC focusedCtrl findDisplay 86100] call HS_check;
     closeDialog 2; sleep 0.3;
-} forEach ["build", "craft"];
+} forEach ["Place", "Building"];
+// the tile menu: everything can be found, and the mouse-free ways work
+[] call {
+    private _lost = ("true" configClasses (configFile >> "CfgHomestead" >> "Recipes")) select { !(["show", configName _x] call HS_fnc_menu) };
+    ["every recipe is in a tab of the menu", _lost isEqualTo [], str (_lost apply { configName _x })] call HS_check;
+    private _d = findDisplay 86100; private _l = _d displayCtrl 86103;
+    ["show", "HS_Kit_Foundation"] call HS_fnc_menu; sleep 0.3;
+    private _tiles = _d getVariable ["hs_tiles", []];
+    ["a tile for every piece in the tab", count _tiles == lbSize _l && { count _tiles >= 6 }, str count _tiles] call HS_check;
+    private _wide = _tiles select { ctrlTextWidth (_x select 2) > (ctrlPosition (_x select 2) select 2) };
+    ["the names fit on the tiles", _wide isEqualTo [], str (_wide apply { ctrlText (_x select 2) })] call HS_check;
+    private _a = lbCurSel _l; ["key", 205] call HS_fnc_menu; private _b = lbCurSel _l; ["key", 208] call HS_fnc_menu; private _c = lbCurSel _l;
+    ["arrow keys move between tiles", [_a, _b, _c] isEqualTo [0, 1, 5], str [_a, _b, _c]] call HS_check;
+    ["only the chosen tile has a frame", { ctrlShown (_x select 4) } count _tiles == 1 && { ctrlShown (_tiles select _c select 4) }] call HS_check;
+    private _tab = HS_tab; ["key", 18] call HS_fnc_menu; private _next = HS_tab; ["key", 16] call HS_fnc_menu;
+    ["Q and E change tab", [_tab, _next, HS_tab] isEqualTo ["Building", "Defence", "Building"], str [_tab, _next, HS_tab]] call HS_check;
+    private _tall = [];
+    { ["show", configName _x] call HS_fnc_menu; private _b = _d getVariable ['hs_bottom', 9]; if (_b > 0.725) then { _tall pushBack [configName _x, _b] } } forEach ("true" configClasses (configFile >> "CfgHomestead" >> "Recipes"));
+    ["what a thing needs fits beside it", _tall isEqualTo [], str _tall] call HS_check;
+    closeDialog 2; sleep 0.3;
+};
 // menus are not in screenshots, so show them on a billboard
 private _board = "UserTexture10m_F" createVehicleLocal [0, 0, 0];
 private _up = (getPosASL player) vectorAdd [0, 0, 120]; // high up, so nothing can stand in the way
@@ -204,12 +222,12 @@ sleep 1.5;
     private _d = findDisplay "hs_pic";
     uiNamespace setVariable ["HS_menu", _d];
     [] call HS_fnc_menuFill;
-    if (_x == "craft") then { private _l = _d displayCtrl 86103; for "_i" from 0 to lbSize _l - 1 do { if (_l lbData _i == "HS_Kit_Door") then { _l lbSetCurSel _i } } };
+    
     [] call HS_fnc_menuShow;
     displayUpdate _d;
     sleep 1; ("menu_" + _x) call _shot;
-} forEach ["craft", "build"];
-HS_tab = "craft";
+} forEach ["Building", "Place"];
+HS_tab = "Tools";
 uiNamespace setVariable ["HS_menu", displayNull];
 _board setObjectTexture [0, "#(rgb,2048,2048,1)uiEx(display:HS_CodeMenu,uniqueName:hs_pic2,texType:co)"];
 sleep 1.5; private _d2 = findDisplay "hs_pic2"; (_d2 displayCtrl 86201) ctrlSetText "  Choose a 4-digit code"; displayUpdate _d2; sleep 1; displayUpdate _d2; sleep 1; (format ["code menu drawn: %1", !isNull _d2]) call HS_log; "menu_code" call _shot;

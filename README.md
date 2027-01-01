@@ -48,6 +48,9 @@ The other mods live in their own folders: `E:\WRX-Wagon`, `E:\Funbox-Powers`, `E
 - The axe is a pistol that never fires. An action on the fire button swings it. Paint has to be about half as bright as it looks in Blender.
 - The wood sheet holds ten boards, 4 m by 0.2 m each. `models.py` fits every plank to one of them, so its worn edges and nails land on the plank's own edges.
 - Some maps have two identical trees on the very same spot (Green Sea does). Compare by place, not by object, when testing.
+- To compare the menu with a drawing, photograph both on the same board (`-Parts single -Script menu`): the board's light changes colors, so never judge them against the drawing itself. Text looks too wide there, because the board is square.
+- Arma's own preview pictures have a light background. `test/cutout.sqf` and `tools/cutout.ps1` cut things out: one picture before black, one before gray.
+- A gesture that starts while a pistol-slot tool is still being drawn, or held low, leaves it low. Wait until `slowwpst` is gone from the animation name: on the way up or down it holds both `slowwpst` and `sraswpst`, and a `CBA_fnc_waitUntilAndExecute` that starts itself again in the same frame freezes the game.
 - Pictures of the hidden game's window come out black. To see a menu, draw it on a `UserTexture10m_F` board with `uiEx` and use `screenshot`.
 - `hiddenSelections` needs default textures, or the piece is invisible.
 - In `config.cpp`, `##` inside another macro's brackets stays in the text. The build stops if that happens.

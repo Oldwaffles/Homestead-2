@@ -125,7 +125,29 @@ TRACKS = {
     "edge": [(0, None), (0.27, (-0.20, 0.0, 0.98)), (0.40, (-0.25, 0.20, 0.95)), (0.49, (-0.25, -0.15, 0.95)), (0.555, (-0.30, -0.45, 0.84)), (HIT, (-0.96, -0.27, 0.02)), (0.72, (-0.96, -0.27, 0.0)), (0.86, (-0.70, -0.62, 0.30)), (1.00, (-0.25, -0.60, 0.76)), (1.17, None), (LONG, None)],
     "slide": [(0, 0), (0.30, -0.06), (HIT, -0.09), (0.86, -0.08), (1.15, 0), (LONG, 0)],                                                     # the left hand, along the handle
 }
-SOFT = {"hips": 0.030, "back": 0.030, "lean": 0.035, "side": 0.030, "shift": 0.030, "heel": 0.025, "hand": 0.014, "up": 0.010, "edge": 0.012, "slide": 0.03}   # how far (s) each track is rounded off
+# Driving a nail: one hand. The hammer goes up and back past the ear, the elbow leads and the wrist whips it forward, flat on the board.
+# The body and above all the head stay quiet (the player looks out of it), and the left arm just hangs (Matt's wish). It already hangs while the hammer is held: hs_hammer_hold.
+AXE = (LONG, HIT, TRACKS)
+HAMMER = (0.90, 0.43, {
+    "hips": [(0, 0), (0.26, 1.5), (0.44, -1.5), (0.90, 0)],
+    "back": [(0, 0), (0.27, 7), (0.43, -4), (0.54, -5), (0.74, -1), (0.90, 0)],
+    "lean": [(0, 0), (0.90, 0)],
+    "side": [(0, 0), (0.90, 0)],
+    "shift": [(0, (0, 0, 0)), (0.90, (0, 0, 0))],
+    "heel": [(0, 0), (0.90, 0)],
+    "hand": [(0, (0, 0, 0)), (0.12, (0.06, 0.05, -0.08)), (0.27, (0.17, 0.20, -0.25)), (0.34, (0.14, 0.20, -0.15)), (0.43, (0.0, 0.03, 0.075)), (0.50, (-0.01, -0.01, 0.06)), (0.66, (0.03, 0.0, 0.0)), (0.90, (0, 0, 0))],
+    "up": [(0, None), (0.12, (0.26, 0.95, -0.05)), (0.27, (0.22, 0.42, -0.88)), (0.34, (0.16, 0.62, -0.77)), (0.43, (0.05, 0.985, 0.16)), (0.49, (0.05, 0.97, 0.22)), (0.66, (0.16, 0.93, 0.30)), (0.90, None)],
+    "edge": [(0, None), (0.12, (0.0, 0.05, 1.0)), (0.27, (0.0, 0.90, 0.43)), (0.34, (0.0, 0.78, 0.63)), (0.43, (0.0, -0.16, 0.985)), (0.49, (0.0, -0.22, 0.975)), (0.66, (0.0, -0.31, 0.95)), (0.90, None)],
+    "idle": [(0, 0), (0.30, 1), (0.50, -1), (0.90, 0)],                  # the hanging arm gives a little with the back, in degrees
+})
+HANG, ROLL = np.array((-0.075, -0.505, 0.075)), 0                         # where the left hand hangs, from its shoulder; and how far the hand is turned
+
+
+def use(move):
+    global LONG, HIT, TRACKS
+    LONG, HIT, TRACKS = move
+
+SOFT = {"idle": 0.040, "hips": 0.030, "back": 0.030, "lean": 0.035, "side": 0.030, "shift": 0.030, "heel": 0.025, "hand": 0.014, "up": 0.010, "edge": 0.012, "slide": 0.03}   # how far (s) each track is rounded off
 LOOK = 0.68                                                                                                                                 # how much the eyes stay on the tree; the rest moves with the body
 unit = lambda v: np.array(v, float) / np.linalg.norm(v)
 
@@ -172,7 +194,7 @@ def swing(names, frames, N, whole=True, roll=None):
     def world(n, l): return (world(CHAIN[n], l) if n in CHAIN else np.eye(4)) @ l[n]
     W0 = {n: world(n, L) for n in L if n in CHAIN or n == "pelvis"}
     P = {n: (W0[n] @ np.array(JOINT[n] + (1,)))[:3] for n in JOINT}; grip = P["righthand"]
-    fine = np.linspace(-0.15, LONG + 0.15, 1001); tracks = {}
+    fine = np.linspace(-0.15, LONG + 0.15, 1001); tracks = {}; solo = "idle" in TRACKS
     for name, k in TRACKS.items():
         rest = {"up": HANDLE, "edge": EDGE}.get(name); ks, vs = [a for a, _ in k], [rest if b is None else b for _, b in k]
         v = np.array([smooth(ks, vs, min(max(x, 0), LONG)) for x in fine], float).reshape(len(fine), -1)
@@ -202,22 +224,29 @@ def swing(names, frames, N, whole=True, roll=None):
     for i in range(N):
         t = i / (N - 1) * LONG; new = dict(W0); hips, back = track("hips", t), track("back", t)
         jolt = math.sin(2 * math.pi * 13 * (t - HIT)) * math.exp(-(t - HIT) * 20) if t > HIT else 0    # the blow runs back through the handle
+        shake = 0 if solo else jolt
         T = np.eye(4)
         if whole: T[:3, 3] = track("shift", t); T = T @ turn((0, 1, 0), hips, P["pelvis"])
         else: back = back + 0.8 * hips
         hip = T; new["pelvis"] = T @ W0["pelvis"]; new["spine"] = T @ W0["spine"]
         for b in ("spine1", "spine2", "spine3"):
-            T = T @ turn(spine, back / 3, P[b]) @ turn((1, 0, 0), (track("lean", t) + 2 * jolt) / 3, P[b]) @ turn((0, 0, 1), track("side", t) / 3, P[b]); new[b] = T @ W0[b]
+            T = T @ turn(spine, back / 3, P[b]) @ turn((1, 0, 0), (track("lean", t) + 2 * shake) / 3, P[b]) @ turn((0, 0, 1), track("side", t) / 3, P[b]); new[b] = T @ W0[b]
         new["weapon"] = T @ W0["weapon"]                                                          # a rifle on the back stays on the back
         for b, part in (("neck", 0.5), ("neck1", 0.5), ("head", 1.0)):
             p = P["neck"] if b != "head" else P["head"]; q = (T @ np.append(p, 1))[:3]
-            new[b] = rigid(T[:3, :3] @ spin(T[:3, :3].T, part * LOOK) @ turn((1, 0, 0), part * 2.5 * jolt, (0, 0, 0))[:3, :3], p, q) @ W0[b]
+            new[b] = rigid(T[:3, :3] @ spin(T[:3, :3].T, part * (1 if solo else LOOK)) @ turn((1, 0, 0), part * 2.5 * shake, (0, 0, 0))[:3, :3], p, q) @ W0[b]
         R = frame(track("up", t), track("edge", t)) @ F0.T @ turn((1, 0, 0), -3 * jolt, (0, 0, 0))[:3, :3]
         right = rigid(R, grip, grip + track("hand", t) + np.array((0.010, 0.006, -0.008)) * jolt)
         for s, sg in (("right", 1), ("left", -1)):
-            hand = right if s == "right" else right @ rigid(np.eye(3), (0, 0, 0), unit(HANDLE) * float(track("slide", t)))
+            if s == "right": hand = right
+            elif solo:                                                                                 # hangs from the shoulder, the wrist as straight as in the stance
+                body = T @ turn((1, 0, 0), track("idle", t), P["leftarm"]); sh = (T @ np.append(P["leftarm"], 1))[:3]; wr = (body @ np.append(P["leftarm"] + HANG, 1))[:3]
+                e, _ = elbow(sh, wr, np.linalg.norm(P["leftforearm"] - P["leftarm"]), np.linalg.norm(P["lefthand"] - P["leftforearm"]), T[:3, :3] @ np.array((-0.45, 0, -1.0)))
+                n0 = np.cross(P["leftforearm"] - P["leftarm"], P["lefthand"] - P["leftarm"]); n1 = np.cross(e - sh, wr - sh)
+                hand = rigid(turn(unit(wr - e), ROLL, (0, 0, 0))[:3, :3] @ frame(wr - e, n1) @ frame(P["lefthand"] - P["leftforearm"], n0).T, P["lefthand"], wr)
+            else: hand = right @ rigid(np.eye(3), (0, 0, 0), unit(HANDLE) * float(track("slide", t)))
             new[s + "hand"] = hand @ W0[s + "hand"]
-            if s == "left":                                                                            # the left hand rolls round the handle, so that its wrist stays straight
+            if s == "left" and not solo:                                                                            # the left hand rolls round the handle, so that its wrist stays straight
                 sh = (shoulder(s, sg, T, (hand @ np.append(P[s + "hand"], 1))[:3]) @ np.append(P[s + "arm"], 1))[:3]; base = hand; ax0 = unit(P[s + "hand"] - P[s + "forearm"])
                 def bent(g):
                     h = base @ turn(HANDLE, g, palm); w = (h @ np.append(P[s + "hand"], 1))[:3]; v = unit(P[s + "hand"] - P[s + "arm"]); k = P[s + "forearm"] - P[s + "arm"]; k = unit(k - v * (v @ k))
@@ -225,10 +254,10 @@ def swing(names, frames, N, whole=True, roll=None):
                     return math.degrees(math.acos(max(-1, min(1, unit(w - e) @ (h[:3, :3] @ ax0))))) + 0.35 * abs(g) + 2000 * far
                 if roll is None: best.append(min(range(-80, 81, 5), key=bent))
                 else: hand = base @ turn(HANDLE, roll[i], palm); new[s + "hand"] = hand @ W0[s + "hand"]
-            wr = (hand @ np.append(P[s + "hand"], 1))[:3]; C = shoulder(s, sg, T, wr); new[s + "shoulder"] = C @ W0[s + "shoulder"]; sh = (C @ np.append(P[s + "arm"], 1))[:3]
+            wr = (hand @ np.append(P[s + "hand"], 1))[:3]; C = T if solo and s == "left" else shoulder(s, sg, T, wr); new[s + "shoulder"] = C @ W0[s + "shoulder"]; sh = (C @ np.append(P[s + "arm"], 1))[:3]
             v0 = unit(P[s + "hand"] - P[s + "arm"]); h0 = P[s + "forearm"] - P[s + "arm"]; h0 = unit(h0 - v0 * (v0 @ h0))
             up = max(0, wr[1] - sh[1]); ease = min(1, t / 0.12, (LONG - t) / 0.12)
-            far, b = limb(new, s + "arm", s + "forearm", s + "hand", (s + "arm", s + "armroll"), (s + "forearm", s + "forearmroll"), sh, wr, T[:3, :3] @ h0 + ease * np.array((sg * (0.25 + 1.2 * up), -0.25, 0)), hand[:3, :3])
+            far, b = limb(new, s + "arm", s + "forearm", s + "hand", (s + "arm", s + "armroll"), (s + "forearm", s + "forearmroll"), sh, wr, T[:3, :3] @ np.array((-0.45, 0, -1.0)) if solo and s == "left" else T[:3, :3] @ h0 + ease * np.array((sg * (0.25 + 1.2 * up), -0.25, 0)), hand[:3, :3])
             worst = max(worst, far); bend[s] = max(bend[s], b)
             if not whole: continue
             heel = float(track("heel", t)) if s == "right" else 0.0
@@ -240,7 +269,7 @@ def swing(names, frames, N, whole=True, roll=None):
         loc = dict(L); loc["pelvis"] = new["pelvis"]
         for n in CHAIN: loc[n] = np.linalg.inv(new[CHAIN[n]]) @ new[n]
         out.append(loc)
-    if roll is None:                                                                                # second round, with that roll smoothed
+    if roll is None and not solo:                                                                                # second round, with that roll smoothed
         ts = np.linspace(0, LONG, N); w = np.exp(-((ts[:, None] - ts[None]) / 0.05) ** 2 / 2); r = (w @ np.array(best, float)) / w.sum(1)
         return swing(names, frames, N, whole, r * np.clip(np.minimum(ts, LONG - ts) / 0.15, 0, 1))
     return out, worst, bend
@@ -250,9 +279,11 @@ if __name__ == "__main__":
     out, arma = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else r"E:\Program Files (x86)\Steam\steamapps\common\Arma 3"
     d = list(pbo(os.path.join(arma, "Addons", "anims_f_data.pbo"), r"ras.pst.amovpercmstpsraswpstdnon\.rtm$").values())[0]
     names, frames = load(d)
-    for name, whole in (("hs_swing", True), ("hs_swing_walk", False)):
+    for name, whole, move in (("hs_swing", True, AXE), ("hs_swing_walk", False, AXE), ("hs_hammer", True, HAMMER), ("hs_hammer_walk", False, HAMMER), ("hs_hammer_hold", False, HAMMER)):
+        use(move)
         N = int(LONG * 60) + 1; times = [i / (N - 1) for i in range(N)]; body = b""
         poses, far, bend = swing(names, frames, N, whole)
+        if name == "hs_hammer_hold": N, times, poses = 2, [0.0, 1.0], [poses[0], poses[0]]
         for new in poses:
             raw = b"".join(struct.pack("<4h3e", *quat(new[n])) for n in names)
             body += struct.pack("<IB", len(names), 2)
@@ -262,7 +293,7 @@ if __name__ == "__main__":
         h = bytearray(d[:tail]); struct.pack_into("<3f", h, 9, 0, 0, 0); struct.pack_into("<I", h, 21, N)
         done = bytes(h) + d[tail:tail + 8] + struct.pack("<IB", N, 0) + struct.pack("<%df" % N, *times) + body
         n2, f2 = load(done)
-        off = max(abs(a - b) for g in (f2[0], f2[-1]) for p, q in zip(g, frames[0]) for a, b in zip(p[4:], q[4:]))
+        off = max(abs(a - b) for g in (f2[0], f2[-1]) for n, p, q in zip(names, g, frames[0]) if not ("idle" in TRACKS and n.startswith("left")) for a, b in zip(p[4:], q[4:]))
         assert n2 == names and len(f2) == N and off < 0.02, off          # begins and ends exactly in the stance
         open(os.path.join(out, name + ".rtm"), "wb").write(done)
         print("%s written: %d frames, out of reach by %.3f m at most, wrists bent %.0f and %.0f degrees at most, hits at %.2f s" % (name, N, far, bend["right"], bend["left"], HIT))

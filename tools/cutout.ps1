@@ -1,0 +1,14 @@
+# Cuts the game's own things out of the two pictures taken by test\cutout.sqf (before black, before gray) and saves square menu pictures.
+param([string]$From, [string]$To)
+Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
+using System; using System.Drawing; using System.Drawing.Imaging; using System.Drawing.Drawing2D; using System.Runtime.InteropServices;
+public static class Cutout { static byte[] Load(string f, out int w, out int h) { using (var s = new Bitmap(f)) { w = s.Width; h = s.Height; using (var b = s.Clone(new Rectangle(0, 0, w, h), PixelFormat.Format32bppArgb)) { var d = b.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb); var p = new byte[d.Stride * h]; Marshal.Copy(d.Scan0, p, 0, p.Length); b.UnlockBits(d); return p; } } }
+  public static string Save(string black, string white, string to) { int w, h; var k = Load(black, out w, out h); var l = Load(white, out w, out h); var o = new byte[k.Length]; int x0 = w, x1 = 0, y0 = h, y1 = 0;
+    for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int i = (y * w + x) * 4; int n = (y * w + w / 4) * 4; double whole = 0, part = 0; for (int c = 0; c < 3; c++) { whole += l[n + c] - k[n + c]; part += l[i + c] - k[i + c]; }
+      double a = Math.Max(0, Math.Min(1, (1 - part / Math.Max(1, whole) - 0.06) / 0.88)); if (x < w / 5 || x > w * 4 / 5) a = 0; if (a > 0.3) { x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); y0 = Math.Min(y0, y); y1 = Math.Max(y1, y); }
+      for (int c = 0; c < 3; c++) o[i + c] = a < 0.02 ? (byte)0 : (byte)Math.Max(0, Math.Min(255, (k[i + c] - (1 - a) * k[n + c]) / a)); o[i + 3] = (byte)(a * 255); }
+    using (var b = new Bitmap(w, h, PixelFormat.Format32bppArgb)) { var d = b.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb); Marshal.Copy(o, 0, d.Scan0, o.Length); b.UnlockBits(d);
+      int pw = x1 - x0 + 1, ph = y1 - y0 + 1; if (pw < 2) return "nothing found"; double z = 232.0 / Math.Max(pw, ph); using (var q = new Bitmap(256, 256, PixelFormat.Format32bppArgb)) { using (var g = Graphics.FromImage(q)) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(b, new RectangleF((float)(128 - pw * z / 2), (float)(128 - ph * z / 2), (float)(pw * z), (float)(ph * z)), new RectangleF(x0, y0, pw, ph), GraphicsUnit.Pixel); } q.Save(to, ImageFormat.Png); } } return (x1 - x0 + 1) + " x " + (y1 - y0 + 1); } }
+"@
+$names = @{ Land_CampingTable_F = 'table'; Land_CampingChair_V2_F = 'chair'; Land_Camping_Light_F = 'lantern'; Land_PortableLight_single_F = 'floodlight'; Land_Portable_generator_F = 'generator' }
+foreach ($n in $names.Keys) { "$($names[$n]): $([Cutout]::Save("$From\cut_${n}_0.png", "$From\cut_${n}_1.png", "$To\hs_$($names[$n])_ca.png"))" }

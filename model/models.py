@@ -12,7 +12,7 @@ PEN = "a3\\data_f\\penetration\\"
 W, H, T = 4.0, 3.0, 0.2
 TEX = {"wood1": ("wood1_co.paa", "wood.rvmat"), "wood2": ("wood2_co.paa", "wood.rvmat"), "bark": ("bark_co.paa", "bark.rvmat"),
        "felt": ("felt_co.paa", "felt.rvmat"), "iron": ("iron_co.paa", "iron.rvmat")}
-HERO = ("hs_workbench", "hs_codelock", "hs_lock_shut", "hs_lock_open", "hs_axe", "hs_log", "hs_planks", "hs_kit", "hs_nails", "hs_scrap", "hs_parts", "hs_can", "hs_crate")    # looks come from heroes.py; here only what you bump into
+HERO = ("hs_workbench", "hs_codelock", "hs_lock_shut", "hs_lock_open", "hs_axe", "hs_hammer", "hs_log", "hs_planks", "hs_kit", "hs_nails", "hs_scrap", "hs_parts", "hs_can", "hs_crate")    # looks come from heroes.py; here only what you bump into
 GEO, MEM, ROAD, VIEW, FIRE = 1e13, 1e15, 3e15, 6e15, 7e15
 
 
@@ -306,11 +306,46 @@ def build():
     cr += [box((0, -0.388, 0.46), (0.12, 0.025, 0.13), "iron")]
     M.append(Model("hs_crate", cr, [box((0, 0, 0.28), (1.24, 0.78, 0.56), "wood1")], [(-0.62, -0.39, 0.62, 0.39, 0.565)], fire="wood", mass=60))
 
+    dice = random.getstate()                                           # so that the older models keep their grain
+    # bare frames (Matt's choice: timber studs). "b1" and "b2" are boards that show after the first and second blow; the last blow puts the real piece there.
+    # They cost nothing, so they must be no use as cover or as a bridge: only thin posts and beams are solid, and nobody can stand in the middle.
+    hide = lambda k: '\t\t\tclass hs_%s\n\t\t\t{\n\t\t\t\ttype="hide";\n\t\t\t\tsource="hs_%s";\n\t\t\t\tselection="%s";\n\t\t\t\tminValue=0;\n\t\t\t\tmaxValue=1;\n\t\t\t\thideValue=0.5;\n\t\t\t};\n' % (k, k, k)
+    def frame(name, looks, solid, *steps):
+        for k, part in enumerate(steps):
+            for q in part: q.sel = q.sel + ("b%d" % (k + 1),)
+        ks = ["b%d" % (k + 1) for k in range(len(steps))]
+        M.append(Model("hs_frame_" + name, looks + [q for part in steps for q in part], solid, simple=looks, shadow=solid, bones=[(k, "") for k in ks], anims="".join(hide(k) for k in ks), mass=100))
+    up = lambda x, z1=H, s=0.14, z0=0.0, y=0.0: box((x, y, (z0 + z1) / 2), (s, s, z1 - z0), "wood2")
+    bar = lambda x0, x1, z, h=0.1, y=-0.01: box(((x0 + x1) / 2, y, z), (x1 - x0, 0.09, h), "wood2")
+    stud = lambda x, z0, z1, y=-0.02: box((x, y, (z0 + z1) / 2), (0.09, 0.08, z1 - z0), "wood2")
+    a = W / 2
+    side = [up(-a + 0.02), up(a - 0.02)]
+    frame("wall", side + [bar(-a + 0.09, a - 0.09, z) for z in (0.06, 1.5, 2.94)] + [stud(x, 0.11, 2.89) for x in (-1, 0, 1)] + [box((0, -0.075, 1.5), (0.1, 0.03, 4.45), "wood1", rot=52)], side, boards(-e, 0, 0, H, 0.045))
+    jamb = [stud(s * (dw + 0.05), 0, H - 0.1) for s in (-1, 1)]
+    frame("doorway", side + jamb + [bar(-a + 0.09, a - 0.09, 2.94), bar(-dw, dw, dh + 0.05)] + [bar(s * (dw + 0.1), s * (a - 0.09), z) if s > 0 else bar(-a + 0.09, -dw - 0.1, z) for s in (-1, 1) for z in (0.06, 1.5)], side + jamb, boards(-e, -dw - 0.08, 0, H, 0.045))
+    rim = lambda z: [box((0, s * 1.93, z), (W, 0.12, 0.16), "wood2") for s in (-1, 1)] + [box((s * 1.93, 0, z), (0.12, W - 0.24, 0.16), "wood2") for s in (-1, 1)]
+    inner = [box((0, y, -0.12), (W - 0.24, 0.08, 0.14), "wood2") for y in (-1.0, 0.0, 1.0)]
+    half = lambda: [box((-a + (i + 0.5) * 0.2, 0, -0.02), (0.193, W, 0.04), wood(i)) for i in range(10)]
+    frame("floor", rim(-0.12) + inner, rim(-0.12), half())
+    frame("roof", rim(-0.12) + inner, rim(-0.12), half())
+    frame("foundation", rim(-0.12) + inner + [box((x, y, -1.3), (0.18, 0.18, 2.2), "wood2") for x in (-1.86, 0, 1.86) for y in (-1.86, 0, 1.86) if x or y], rim(-0.12), half())
+    frame("door", [stud(s * (dw - 0.06), 0.03, dh - 0.02, 0) for s in (-1, 1)] + [bar(-dw + 0.1, dw - 0.1, z, 0.09, 0) for z in (0.08, 1.1, dh - 0.07)], [stud(s * (dw - 0.06), 0.03, dh - 0.02, 0) for s in (-1, 1)], boards(-dw + 0.02, 0, 0.03, dh - 0.02, 0.05, 0.03))
+    tall = [up(x, 2.7, 0.18, -1.2, -0.07) for x in (-a, a)]
+    third = lambda k: [stake(-a + (i + 0.5) * W / 18, 0.05, -0.2, 2.9, W / 18 - 0.012, 0.06, wood(i)) for i in range(6 * k, 6 * k + 6)]
+    frame("palisade", tall + [stud(0, -1.0, 2.6, -0.07)] + [bar(-a, a, z, 0.12, -0.03) for z in (0.35, 1.45, 2.45)], tall, third(0), third(1))
+    wide = [up(s * 3.9, 3.1, 0.26, -1.3) for s in (-1, 1)]
+    leaf3 = lambda k: [stake(-3.73 + (i + 0.5) * 7.46 / 34, 0.045, 0.1, 2.7, 7.46 / 34 - 0.01, 0.05, wood(i)) for i in range(*((0, 11), (11, 22))[k])]
+    frame("gate", wide + [bar(-3.77, 3.77, z, 0.12) for z in (0.4, 1.3, 2.2)] + [stud(x, 0.1, 2.5) for x in (-3.7, -1.9, -0.06, 0.06, 1.9, 3.7)], wide, leaf3(0), leaf3(1))
+    random.setstate(dice)
     # things you carry
     # the axe is held like a pistol: the hand is at the origin, -x is forwards. heroes.py makes the one you see.
     on = lambda k, x=0.0: (0.062 - 0.391 * k + x, -0.022 + 0.276 * k, -0.045 + 0.878 * k)
     M.append(Model("hs_axe", [rod(on(-0.16), on(0.44), 0.017, "wood1", 6), rod(on(0.375, -0.11), on(0.375, 0.05), 0.04, "iron", 6)], item=True,
                    mem={"usti hlavne": [(-0.3, -0.02, 0.05)], "konec hlavne": [(0, -0.02, 0.05)], "nabojnicestart": [(0, 0, 0)], "nabojniceend": [(0, 0.1, 0)], "eye": [(0.42, -0.02, 0.09)], "op_eye": [(0.42, -0.02, 0.09)]}))
+    dice = random.getstate()
+    M.append(Model("hs_hammer", [rod(on(-0.16), on(0.27), 0.017, "wood1", 6), rod(on(0.263, -0.08), on(0.263, 0.10), 0.018, "iron", 6)], item=True,
+                   mem={"usti hlavne": [(-0.3, -0.02, 0.05)], "konec hlavne": [(0, -0.02, 0.05)], "nabojnicestart": [(0, 0, 0)], "nabojniceend": [(0, 0.1, 0)], "eye": [(0.42, -0.02, 0.09)], "op_eye": [(0.42, -0.02, 0.09)]}))
+    random.setstate(dice)
     M.append(Model("hs_chip", [box((0, 0, 0), (0.05, 0.022, 0.006), "wood1", rot=12)], item=True))        # flies off when the axe lands
     M.append(Model("hs_log", [rod((-0.6, 0, 0.13), (0.6, 0, 0.13), 0.13, "bark", 12, r2=0.12)] + [rod((x, 0, 0.13), (x + 0.004, 0, 0.13), 0.112, "wood1", 12) for x in (-0.605, 0.601)], item=True))
     M.append(Model("hs_planks", [box((0, -0.11 + 0.22 * (i % 2), 0.02 + 0.04 * (i // 2)), (1.5, 0.2, 0.035), wood(i), rot=(-1) ** i, axis="z") for i in range(6)], item=True))

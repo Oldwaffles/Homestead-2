@@ -1,17 +1,40 @@
-// Opens the menu, and does what its buttons say.
-params ["_do"];
+// Opens the menu, and does what its buttons and keys say. ["show", item] opens it at that thing ("shop:" + item for the shop) and tells whether it is there.
+params ["_do", ["_arg", ""]];
+if (_do == "show") exitWith {
+    HS_tab = if ((_arg select [0, 5]) == "shop:") then { "Shop" } else { getText (configFile >> "CfgHomestead" >> "Recipes" >> _arg >> "group") };
+    HS_pick = _arg;
+    if (isNull (uiNamespace getVariable ["HS_menu", displayNull])) then { ["open"] call HS_fnc_menu } else { call HS_fnc_menuFill };
+    !isNull (uiNamespace getVariable ["HS_menu", displayNull]) && { HS_pick == _arg }
+};
 if (_do == "open") exitWith {
     if (!alive player || HS_busy || { !isNull objectParent player } || { !isNull (uiNamespace getVariable ["HS_menu", displayNull]) }) exitWith {};
-    if (createDialog "HS_Menu") then { call HS_fnc_menuFill; ctrlSetFocus ((uiNamespace getVariable "HS_menu") displayCtrl 86103) }; // a tab button with the focus looks like the open tab
+    if (createDialog "HS_Menu") then { call HS_fnc_menuFill };
 };
 private _display = uiNamespace getVariable ["HS_menu", displayNull];
 if (isNull _display) exitWith {};
 private _list = _display displayCtrl 86103;
+if (_do == "key") exitWith { // arrows move between tiles, Q and E between tabs, Enter does the next step
+    private _step = switch (_arg) do { case 203: { -1 }; case 205: { 1 }; case 200: { -4 }; case 208: { 4 }; default { 0 } };
+    if (_step != 0) exitWith {
+        private _to = lbCurSel _list + _step;
+        if (_to >= 0 && { _to < lbSize _list }) then { _list lbSetCurSel _to };
+        true
+    };
+    if (_arg in [16, 18]) exitWith {
+        private _tabs = (_display getVariable "hs_tabs") apply { _x select 0 };
+        HS_tab = _tabs select (((_tabs find HS_tab) + ([-1, 1] select (_arg == 18)) + count _tabs) mod count _tabs);
+        call HS_fnc_menuFill;
+        true
+    };
+    if (_arg in [28, 156]) exitWith { [["go", "place"] select (ctrlShown (_display displayCtrl 86108) && ctrlEnabled (_display displayCtrl 86108))] call HS_fnc_menu; true };
+    false
+};
 private _row = lbCurSel _list;
 if (_row < 0) exitWith {};
 private _pick = _list lbData _row;
 private _times = [1, 5] select (_do == "go5");
-if (HS_tab == "build") exitWith {
+if (_do == "place") exitWith {
+    if (getText (configFile >> "CfgWeapons" >> _pick >> "hs_places") == "" || { (([] call HS_fnc_have) getOrDefault [_pick, 0]) < 1 }) exitWith {};
     closeDialog 1;
     [_pick] call HS_fnc_place;
 };

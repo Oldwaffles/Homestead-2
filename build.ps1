@@ -17,10 +17,11 @@ if ($Models) {
     Wait-Tools @((Start-Tool $py "`"$root\model\models.py`" `"$data`"" "$w\models"), (Start-Tool $py "`"$root\model\sounds.py`" `"$data`"" "$w\sounds"), (Start-Tool $py "`"$root\model\anims.py`" `"$data`" `"$Steam\Arma 3`"" "$w\anims"))
     # the detailed models paint themselves, in groups side by side
     $n = 0; $jobs = @(Start-Tool "$Blender\blender.exe" "--background --factory-startup --python-exit-code 1 --python `"$root\model\icons.py`" -- `"$w\png`" `"$w\icons`"" "$w\iconlog")
-    $jobs += foreach ($g in $(if ($Only) { $Only } else { 'hs_workbench', 'hs_crate,hs_can,hs_nails,hs_parts', 'hs_axe,hs_codelock,hs_lock_shut,hs_lock_open,hs_log,hs_planks,hs_kit,hs_scrap' })) { $n++; Start-Tool "$Blender\blender.exe" "--background --factory-startup --python-exit-code 1 --python `"$root\model\heroes.py`" -- `"$data`" `"$w\png`" `"$w\icons`" $g" "$w\heroes$n" }
+    $jobs += foreach ($g in $(if ($Only) { $Only } else { 'hs_workbench', 'hs_crate,hs_can,hs_nails,hs_parts', 'hs_axe,hs_hammer,hs_codelock,hs_lock_shut,hs_lock_open,hs_log,hs_planks,hs_kit,hs_scrap' })) { $n++; Start-Tool "$Blender\blender.exe" "--background --factory-startup --python-exit-code 1 --python `"$root\model\heroes.py`" -- `"$data`" `"$w\png`" `"$w\icons`" $g" "$w\heroes$n" }
     foreach ($p in $jobs) { $p.PriorityClass = 'BelowNormal' }
     Wait-Tools $jobs
-    Wait-Tools @(foreach ($f in Get-ChildItem "$w\png\*.png", "$w\icons\*.png") { Start-Tool "$tools\ImageToPAA\ImageToPAA.exe" "`"$($f.FullName)`" `"$data\$($f.BaseName).paa`"" "$w\paa_$($f.BaseName)" })
+    . "$root\tools\lighter.ps1"; New-Item -ItemType Directory -Force "$w\light" | Out-Null; foreach ($f in Get-ChildItem "$w\icons\*_ca.png") { [Lighter]::Save($f.FullName, "$w\light\$($f.Name)") | Out-Null }
+    Wait-Tools @(foreach ($f in Get-ChildItem "$w\png\*.png", "$w\light\*.png") { Start-Tool "$tools\ImageToPAA\ImageToPAA.exe" "`"$($f.FullName)`" `"$data\$($f.BaseName).paa`"" "$w\paa_$($f.BaseName)" })
     foreach ($m in @('wood', 40, 0.35), @('bark', 15, 0.05), @('felt', 20, 0.08), @('iron', 60, 0.7)) {
         $s = $m[2]
         $stageText = { param($n, $tex) "class Stage$n { texture = `"$tex`"; uvSource = `"tex`"; class uvTransform { aside[] = {1,0,0}; up[] = {0,1,0}; dir[] = {0,0,0}; pos[] = {0,0,0}; }; };`r`n" }
@@ -53,7 +54,7 @@ New-Item -ItemType Directory -Force $pack | Out-Null
 Copy-Item "$src\*" $pack -Recurse
 Remove-Item "$pack\data\*.p3d", "$pack\data\model.cfg"
 Copy-Item "$w\p3d\*.p3d" "$pack\data"
-Move-Item "$pack\data\hs_axe_ca.paa" "$pack\data\hs_axe_x_ca.paa" # for a weapon the game swaps the last part of the name for x in the inventory
+foreach ($n in 'axe', 'hammer') { Move-Item "$pack\data\hs_${n}_ca.paa" "$pack\data\hs_${n}_x_ca.paa" } # for a weapon the game swaps the last part of the name for x in the inventory
 & "$tools\CfgConvert\CfgConvert.exe" -bin -dst "$pack\config.bin" "$pack\config.cpp"
 if ($LASTEXITCODE -or -not (Test-Path "$pack\config.bin")) { throw 'config.cpp has an error' }
 & "$tools\CfgConvert\CfgConvert.exe" -txt -dst "$w\config.txt" "$pack\config.bin"

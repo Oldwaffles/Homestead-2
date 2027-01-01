@@ -54,6 +54,10 @@ for "_i" from 1 to 15 do {
         private _craft = ([configFile >> "CfgHomestead" >> "Recipes" >> "HS_Axe"] call HS_fnc_menuShow) == "";
         HS_landed = false; private _e = ["HS_chipped", { HS_landed = true }] call CBA_fnc_addEventHandler;
         call HS_chop; ["HS_chipped", _e] call CBA_fnc_removeEventHandler;
+        // a leaning trunk or low bough that is only within reach well above or below the eyes: a person looks at it, the test player can only look straight ahead
+        if (!HS_landed && { _aimed isNotEqualTo [] } && { abs (((_aimed select 1) select 2) - (eyePos player select 2)) > 0.3 }) then {
+            HS_landed = ([eyePos player, vectorNormalized ((_aimed select 1) vectorDiff eyePos player), player] call HS_fnc_treeAt) isNotEqualTo []; (format ["%1 leans: looking at it finds it: %2", (getModelInfo _o) select 0, HS_landed]) call HS_log;
+        };
         if (_craft && HS_landed) then { _good = _good + 1 } else { _bad pushBack ((getModelInfo _o) select 0); (format ["bad spot %1: craft %2, hit %3, trunk %4 m from the tree's place", (getModelInfo _o) select 0, _craft, HS_landed, _p distance2D _o]) call HS_log; "bad spot" call HS_state; (format ["  eye %1, looking %2, spot %3 facing %4, trunk met at %5, around %6", eyePos player, getCameraViewDirection player, _p, _dir, _aimed param [1, []], [-20, -10, 0, 10, 20] apply { private _a = getDir player + _x; count ([eyePos player, [sin _a, cos _a, 0], player] call HS_fnc_treeAt) }]) call HS_log };
     };
 };
@@ -99,19 +103,35 @@ private _in = { _x == "HS_Log" } count itemCargo _car;
 private _mine = ["HS_Log"] call _n; for "_i" from 1 to _mine do { player removeItem "HS_Log" };
 ["crafting counts the car", (([] call HS_fnc_have) getOrDefault ["HS_Log", 0]) == _in, format ["%1, car alive %2, damage %3, locked %4, %5 m away, holds %6", [] call HS_fnc_have, alive _car, damage _car, locked _car, player distance _car, _in]] call HS_check;
 private _k = 0; while { _car canAdd ["HS_Log", _k + 1] && _k < 200 } do { _k = _k + 1 }; (format ["an offroad takes %1 more logs", _k]) call HS_log;
-HS_tab = "craft"; ["open"] call HS_fnc_menu; sleep 0.3; private _l = (findDisplay 86100) displayCtrl 86103;
-for "_i" from 0 to lbSize _l - 1 do { if (_l lbData _i == "HS_Kit_Workbench") then { _l lbSetCurSel _i } }; ["go"] call HS_fnc_menu;
+["show", "HS_Kit_Workbench"] call HS_fnc_menu; sleep 0.3; ["go"] call HS_fnc_menu;
 ["a workbench is made straight from the car", [{ (([] call HS_fnc_have) getOrDefault ["HS_Kit_Workbench", 0]) == 1 }, 15] call _wait && { ({ _x == "HS_Log" } count itemCargo _car) == _in - 3 }, str ([] call HS_fnc_have)] call HS_check;
 closeDialog 1;
 // placing with the axe in the hands
 player selectWeapon "HS_Axe"; sleep 1.5;
 private _live = { private _l = []; { private _a = player actionParams _x; if ("DefaultAction" in (_a param [6, ""]) && { player call compile (_a select 7) }) then { _l pushBack (_a select 0) } } forEach actionIDs player; _l };
-["the click swings the axe", (call _live) isEqualTo ["Swing axe"], str (call _live)] call HS_check;
+["the click swings the axe", (call _live) isEqualTo ["Swing"], str (call _live)] call HS_check;
 ["HS_Kit_Workbench"] call HS_fnc_place; sleep 1;
 ["but places things while you carry one", currentWeapon player == "HS_Axe" && { (call _live) isEqualTo [""] }, str (call _live)] call HS_check;
 HS_ghostPut = true;
 ["and the workbench stands", [{ (nearestObjects [player, ["HS_Workbench"], 10]) findIf { !(_x getVariable ["hs_ghost", false]) } >= 0 }, 4] call _wait] call HS_check; sleep 0.6;
-["then it swings again", (call _live) isEqualTo ["Swing axe"], str (call _live)] call HS_check;
+["then it swings again", (call _live) isEqualTo ["Swing"], str (call _live)] call HS_check;
+// the hammer: the left arm hangs, and a hammer held low comes up before it strikes
+[] call {
+    player removeWeapon "HS_Axe"; player addWeapon "HS_Hammer"; player selectWeapon "HS_Hammer";
+    ["with the hammer out the left arm hangs", [{ toLower gestureState player == "hs_hammerhold" }, 6] call _wait, format ["%1, %2", gestureState player, animationState player]] call HS_check;
+    ["the click swings the hammer too", (call _live) isEqualTo ["Swing"], str (call _live)] call HS_check;
+    [] call HS_fnc_swing; ["the hammer swings", [{ toLower gestureState player == "hs_hammer" }, 1] call _wait, gestureState player] call HS_check;
+    ["and the arm hangs again afterwards", [{ toLower gestureState player == "hs_hammerhold" }, 3] call _wait, gestureState player] call HS_check;
+    player action ["WeaponOnBack", player]; private _low = [{ "slowwpst" in toLower animationState player }, 4] call _wait; // clicked while it is still on its way down: that once froze the game
+    ["(the hammer is held low)", _low, animationState player] call HS_check;
+    [] call HS_fnc_swing; private _first = toLower gestureState player;
+    ["a low hammer comes up first, then strikes", _first != "hs_hammer" && { [{ toLower gestureState player == "hs_hammer" }, 3] call _wait } && { "sraswpst" in toLower animationState player }, format ["%1, then %2, %3", _first, gestureState player, animationState player]] call HS_check;
+    sleep 1.5; player action ["WeaponOnBack", player]; sleep 2.5; private _rest = toLower animationState player; [] call HS_fnc_swing;
+    ["the same when it has been low for a while", "slowwpst" in _rest && { [{ toLower gestureState player == "hs_hammer" }, 2] call _wait }, format ["%1, then %2, %3", _rest, gestureState player, animationState player]] call HS_check;
+    sleep 1.2; player removeWeapon "HS_Hammer"; sleep 0.5;
+    ["without the hammer the arm is free", toLower gestureState player != "hs_hammerhold", gestureState player] call HS_check;
+    player addWeapon "HS_Axe"; player selectWeapon "HS_Axe"; sleep 1;
+};
 // a close look at the models, in daylight on open ground
 [[2035, 6, 24, 10, 0]] remoteExec ["setDate", 0];
 private _f = []; for "_i" from 1 to 9000 do { private _c = [random worldSize, random worldSize, 0]; if (!surfaceIsWater _c && { (_c isFlatEmpty [8, -1, 0.06, 12, 0, false]) isNotEqualTo [] }) exitWith { _f = _c } };

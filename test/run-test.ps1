@@ -4,7 +4,7 @@
 # 'campaign' plays a new Antistasi campaign on Green Sea like a person would (4 to 6 minutes: use -TimeoutSeconds 480).
 # 'big' loads a base of 600 pieces and measures speed.
 # The main test map is Green Sea; -Map Altis (or Stratis, Tanoa) picks another.
-# -Script (with 'player' or 'single') runs another script of this folder: 'swings' films the axe, 'friends' runs what went wrong in the first session with friends: lost entries, the crate, late items, lights.
+# -Script (with 'player' or 'single') runs another script of this folder: 'swings' films the axe, 'hammer' the hammer, 'menu' photographs the menu beside the chosen drawing, 'friends' runs what went wrong in the first session with friends: lost entries, the crate, late items, lights.
 # They don't depend on each other and run side by side. Only processes started here are stopped.
 param([ValidateSet('world', 'player', 'antistasi', 'ai', 'single', 'trees', 'campaign', 'big')][string[]]$Parts = @('world', 'player'), [int]$TimeoutSeconds = 200, [switch]$Show, [switch]$Quick, [string]$Script = '', [string]$Map = 'green_sea', [string[]]$Extra = @(), [string]$Steam = 'E:\Program Files (x86)\Steam\steamapps')
 $ErrorActionPreference = 'Stop'
@@ -46,6 +46,10 @@ try {
         $r = "$run\$part"; $port = @{ world = 2902; player = 2912; antistasi = 2922; ai = 2932; trees = 2942; campaign = 2962; big = 2972; single = 0 }[$part]
         New-Item -ItemType Directory -Force "$r\@t\addons", "$r\s", "$r\p", "$r\hs_test" | Out-Null
         Copy-Item "$PSScriptRoot\*.sqf", "$PSScriptRoot\config.cpp", "$PSScriptRoot\HS_Test.Stratis" "$r\hs_test" -Recurse
+        if ($Script -eq "menu") { # a square picture of it, as the menu is drawn on a square board
+            Add-Type -AssemblyName System.Drawing; $i = [Drawing.Image]::FromFile("$(Split-Path $PSScriptRoot)\pictures\menu_v2_building.jpg"); $b = New-Object Drawing.Bitmap $i, 2048, 2048; $b.Save("$r\drawing_co.png"); $b.Dispose(); $i.Dispose()
+            & "$tools\ImageToPAA\ImageToPAA.exe" "$r\drawing_co.png" "$r\hs_test\HS_Test.Stratis\drawing_co.paa" | Out-Null
+        }
         Add-Content "$r\hs_test\config.cpp" "class HS_Part_$part {};$(if ($Quick) { ' class HS_Quick {};' })$(if ($Script) { ' HS_script = ' + [char]34 + $Script + [char]34 + ';' })" -Encoding ascii
         $map = if ($part -eq 'antistasi') { 'Stratis' } else { $Map } # 'antistasi' changes from Stratis to the Green Sea campaign by itself
         if ($map -ne 'Stratis') { Rename-Item "$r\hs_test\HS_Test.Stratis" "HS_Test.$map"; $q = "$r\hs_test\config.cpp"; [IO.File]::WriteAllText($q, [IO.File]::ReadAllText($q).Replace('HS_Test.Stratis', "HS_Test.$map")) }
@@ -68,7 +72,7 @@ try {
     $open = [Collections.ArrayList]@($Parts)
     while ($open.Count -and $clock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
         Start-Sleep 1
-        if ($Script -eq 'swings') { # the game stops saving pictures once its folder holds 250 MB
+        if ($Script -in 'swings', 'hammer') { # the game stops saving pictures once its folder holds 250 MB
             New-Item -ItemType Directory -Force "$run\film" | Out-Null
             Get-ChildItem "$run\single\p\Users\hsplayer\Screenshots" -Filter *.png -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | ForEach-Object -Begin { $still = $null } { if ($null -eq $still) { $still = $_.LastWriteTime -lt (Get-Date).AddSeconds(-1.5) }; if ($still) { $_ } } | Move-Item -Destination "$run\film" -ErrorAction SilentlyContinue
         }

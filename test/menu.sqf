@@ -1,0 +1,22 @@
+// Photographs the menu next to Matt's chosen drawing, on the same kind of board in the same light (-Parts single -Script menu). The runner puts the drawing in the mission folder.
+HS_log = { diag_log text ("HSTEST " + _this) };
+waitUntil { sleep 0.2; !isNull player && { !isNull findDisplay 46 } && { !isNil "HS_loaded" } && { time > 3 } };
+player allowDamage false; removeAllWeapons player; removeAllItems player; player addBackpack "B_Carryall_khk"; clearAllItemsFromBackpack player;
+setDate [2035, 6, 24, 12, 0]; 0 setOvercast 0; forceWeatherChange; setViewDistance 500; showHUD false;
+private _f = []; for "_i" from 1 to 9000 do { private _c = [random worldSize, random worldSize, 0]; if (!surfaceIsWater _c && { (_c isFlatEmpty [10, -1, 0.05, 14, 0, false]) isNotEqualTo [] }) exitWith { _f = _c } };
+player setPosATL _f; sleep 1;
+private _bench = "HS_Workbench" createVehicleLocal [0, 0, 0]; _bench setPosATL (player modelToWorld [0, 2, 0]);
+private _crate = "HS_Crate" createVehicle [0, 0, 0]; _crate setPosATL (player modelToWorld [2, 2, 0]); _crate addItemCargoGlobal ["HS_Plank", 40];
+for "_i" from 1 to 6 do { player addItem "HS_Plank" }; for "_i" from 1 to 2 do { player addItem "HS_Kit_Wall" }; player addItem "HS_Kit_Doorway"; player addItem "HS_Nails"; sleep 1;
+private _up = (getPosASL player) vectorAdd [0, 0, 120];
+private _cam = "camera" camCreate [0, 0, 0]; _cam cameraEffect ["internal", "back"]; showCinemaBorder false;
+private _board = "UserTexture10m_F" createVehicleLocal [0, 0, 0]; _board setPosASL _up; _board setDir 0;
+private _look = { params ["_x1", "_z1", "_fov", "_name"]; _cam camSetPos ASLToAGL (_up vectorAdd [_x1, -11, _z1]); _cam camSetTarget ASLToAGL (_up vectorAdd [_x1, 0, _z1]); _cam camSetFov _fov; _cam camCommit 0; sleep 1; screenshot (_name + ".png"); sleep 0.6 };
+private _all = { params ["_what"]; [0, 0, 0.52, _what + "_all"] call _look; [-1.9, 0.5, 0.27, _what + "_left"] call _look; [2.0, 0.5, 0.27, _what + "_right"] call _look; [-0.5, -2.2, 0.27, _what + "_wood"] call _look };
+_board setObjectTexture [0, "drawing_co.paa"]; sleep 2; ["drawing"] call _all;
+_board setObjectTexture [0, "#(rgb,4096,4096,1)uiEx(display:HS_Menu,uniqueName:hs_pic,texType:co)"]; sleep 1.5;
+private _d = findDisplay "hs_pic"; uiNamespace setVariable ["HS_menu", _d];
+private _draw = { params ["_tab", "_pick"]; HS_tab = _tab; HS_pick = _pick; [] call HS_fnc_menuFill; displayUpdate _d; sleep 1; displayUpdate _d; sleep 0.5 };
+["Building", "HS_Kit_Wall"] call _draw; ["real"] call _all;
+{ _x call _draw; [0, 0, 0.52, "tab_" + (_x select 0)] call _look } forEach [["Place", "HS_Kit_Wall"], ["Tools", ""], ["Defence", "HS_Kit_Gate"], ["Furniture", ""], ["Power", ""]];
+"finished" call HS_log;

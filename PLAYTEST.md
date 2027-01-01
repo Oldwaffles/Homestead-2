@@ -119,3 +119,9 @@ What Matt really meant by "off": how placing fits with the rest. "If I am buildi
 **Open: one campaign test run of five failed (1 Jan 2027, swing A).** Right after the workbench was placed, both it and the car with the logs were out of the player's reach for the rest of the run, and the player later died although the test makes them invulnerable. The four runs after it passed (29 of 29). Not explained; the best guess is that the player was moved or respawned. `test/campaign.sqf` now writes lines starting with `watch:` for sudden moves, deaths and a missing bench: read those if it happens again.
 
 Matt then agreed to the whole building system (hammer, frames, small kits, pallets on trucks, scaffold): see the end of PLAN.md.
+
+## Step 1 so far (1 Jan 2027)
+
+- Matt on the menu: should look exactly like the drawing (`pictures/menu_v2_building.jpg`), colors too. Done: same places, sizes and colors; only the lettering differs (the drawing used a Windows font that can't be shipped).
+- Matt on the hammer: claw hammer without wood out of the top; no head shake in first person, more swing, left hand not used at all. Done: eyes move under 1 cm (was 9), 0.9 s a blow, the left arm hangs while the hammer is out. Waiting for Matt's word on the second film.
+- The frames are modelled but can't be built with yet.

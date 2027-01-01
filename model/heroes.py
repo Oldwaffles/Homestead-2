@@ -230,6 +230,24 @@ def axe():
     return t, 1024
 
 
+def hammer():
+    """A claw hammer with a rubber grip, held like the axe (Matt's choice: the handle must not come out of the top)."""
+    t = Thing()
+    c = Matrix.Translation((0.062, -0.022, -0.045)) @ Euler((math.radians(-16), math.radians(-24), 0)).to_matrix().to_4x4()
+    spot = lambda x, y, z: tuple(c @ Vector((x, y, z)))
+    e = [math.degrees(a) for a in c.to_euler()]; grain = Matrix.Rotation(math.pi / 2, 4, "Y") @ c.inverted()
+    n = 12; z = 0.263
+    thick = [0.0155 + 0.0035 * math.cos(i / n * 2 * math.pi) * (1 if i < n / 2 else 0.3) for i in range(n + 1)]
+    t.put(sweep([spot(0, 0, -0.14 + 0.411 * i / n) for i in range(n + 1)], thick, 12, 0.85), "oak", along=grain)
+    t.put(box(0.050, 0.030, 0.036, 0.005, 2), "steel", spot(0, 0, z), e)                                   # the eye
+    t.put(cyl(0.0125, 0.040, 16), "steel", spot(-0.040, 0, z), e)
+    t.put(cyl(0.0185, 0.022, 20, b=0.003), "steel", spot(-0.066, 0, z), e)                                 # the face
+    for s in (-1, 1):                                                                                      # two claws, curving down
+        t.put(sweep([spot(0.020 + 0.085 * u, s * (0.005 + 0.007 * u), z + 0.006 - 0.040 * u * u) for u in (0, 0.25, 0.5, 0.75, 1)], [0.0115, 0.0105, 0.009, 0.007, 0.0035], 8, 0.62), "steel")
+    t.put(sweep([spot(0, 0, q) for q in (-0.143, -0.06, 0.035)], [0.0215, 0.0190, 0.0185], 14, 0.85), "black", along=grain)
+    for k in range(7): t.put(ring(0.0190, 0.0022, 14, 6), "black", spot(0, 0, -0.12 + 0.022 * k), e)
+    return t, 1024
+
 def log():
     t = Thing(); n = 14; bm = bmesh.new(); rings = []
     for i in range(n + 1):
@@ -352,7 +370,7 @@ def crate():
     return t, 2048
 
 
-THINGS = {"hs_workbench": workbench, "hs_codelock": codelock, "hs_lock_shut": lambda: codelock("shut"), "hs_lock_open": lambda: codelock("open"), "hs_axe": axe, "hs_log": log, "hs_planks": planks, "hs_kit": kit, "hs_nails": nails, "hs_scrap": scrap, "hs_parts": parts, "hs_can": can, "hs_crate": crate}
+THINGS = {"hs_workbench": workbench, "hs_codelock": codelock, "hs_lock_shut": lambda: codelock("shut"), "hs_lock_open": lambda: codelock("open"), "hs_axe": axe, "hs_log": log, "hs_planks": planks, "hs_kit": kit, "hs_nails": nails, "hs_scrap": scrap, "hs_parts": parts, "hs_can": can, "hs_crate": crate, "hs_hammer": hammer}
 
 
 # ------------------------------------------------------------------ paint
@@ -482,6 +500,7 @@ cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.ob
 sc.view_settings.view_transform = "Standard"
 base = {m.name: m for m in models.build()}
 models_size = [1.0]
+HELD = ("hs_axe", "hs_hammer")
 for name in NAMES.split(","):
     thing, res = THINGS[name]()
     bmesh.ops.triangulate(thing.bm, faces=[f for f in thing.bm.faces if len(f.verts) > 4])
@@ -495,12 +514,12 @@ for name in NAMES.split(","):
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0025); bpy.ops.object.mode_set(mode="OBJECT")
     n = len(me.polygons)
     flat = name in ("hs_log", "hs_planks", "hs_kit", "hs_nails", "hs_scrap", "hs_parts")
-    if PREVIEW: picture(ob, os.path.join(ICONS, name + "_look.png"), 90 - 65 if name != "hs_axe" else 8, 34 if flat else 14, 560, False); print("LOOK", name, n); bpy.data.objects.remove(ob); continue
+    if PREVIEW: picture(ob, os.path.join(ICONS, name + "_look.png"), 90 - 65 if name not in HELD else 8, 34 if flat else 14, 560, False); print("LOOK", name, n); bpy.data.objects.remove(ob); continue
     bake(ob, name, res); rvmat(name)
     m = base[name]
     m.baked = [lod(ob, 1.0, 1.0, name), lod(ob, 3.0, 0.45, name), lod(ob, 6.0, 0.16, name)]
     m.save(DATA)
-    picture(ob, os.path.join(ICONS, name + "_ca.png"), 25 if name != "hs_axe" else 0, 34 if flat else 14 if name != "hs_axe" else 0, 256)
+    picture(ob, os.path.join(ICONS, name + "_ca.png"), 25 if name not in HELD else 0, 34 if flat else 14 if name not in HELD else 0, 256)
     print("HERO", name, n, "faces")
     bpy.data.objects.remove(ob)
 print("HEROES done")

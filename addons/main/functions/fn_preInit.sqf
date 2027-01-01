@@ -1,5 +1,5 @@
 // Settings and shared starting values, on every machine.
-HS_tab = "craft";
+HS_tab = "Tools"; HS_pick = ""; HS_filling = false;
 private _add = {
     params ["_name", "_type", "_title", "_tip", "_value", ["_group", "Building"]];
     ["HS_" + _name, _type, [_title, _tip], ["Homestead", _group], _value, 1] call CBA_fnc_addSetting;
@@ -24,7 +24,7 @@ HS_lights = [];     // [lamp, its light] on this machine
 if (isServer) then { HS_pieces = []; HS_dirty = false };
 HS_busy = false;
 HS_nextSwing = 0;
-HS_swinging = { ((toLower gestureState _this) find "hs_swing") == 0 }; // is this person swinging an axe?
+HS_swinging = { ((toLower gestureState _this) find "hs_swing") == 0 || { toLower gestureState _this in ["hs_hammer", "hs_hammerwalk"] } }; // is this person swinging an axe or a hammer?
 HS_ghosting = false;
 HS_ghost = objNull;
 HS_lockable = [];   // everything a code lock fits on

@@ -102,7 +102,7 @@ Matt: hammer yes, but how do high walls and ceilings work? Small kits that fit i
 - **Menu**: design 1 plus a Bulk kits tab, "Wood in reach" along the bottom, and a bar with the pieces while building (Ctrl + wheel switches piece without opening the menu). Drawings: `pictures/menu_v2_*.jpg`.
 - Suggested order: menu and hammer with frames first, then pallets and trucks, then the scaffold. Try each before the next.
 
-### Step 1 of 3: new menu, hammer and frames. Done means (list not yet confirmed by Matt):
+### Step 1 of 3: new menu, hammer and frames. Done means (Matt said start, 1 Jan 2027):
 
 1. The menu looks like `menu_v2_building.jpg`: tiles, icon tabs down the side, one menu for making and placing. Only tabs that hold something show; Bulk kits comes with step 2.
 2. Everything the old menu could do still works: make 1 or 5, shop, why something can't be made, which workbench is missing.
@@ -115,6 +115,6 @@ Matt: hammer yes, but how do high walls and ceilings work? Small kits that fit i
 9. Unfinished frames survive a save and restart, and are limited per player.
 10. Works in single player and on a dedicated server, with friends joining late; bases from older saves still load.
 
-Preview for Matt before finishing: two or three looks for the hammer and for the frame, and the hammer swing.
+Matt picked the claw hammer (C, no wood poking out of the top) and the timber stud frame (1): `pictures/looks_hammer.jpg`, `looks_frame.jpg`. Still to show: the hammer swing.
 
 Step 2: pallets and trucks. Step 3: scaffold. Matt tries each step before the next.

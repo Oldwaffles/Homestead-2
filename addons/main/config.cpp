@@ -15,7 +15,7 @@ class CfgPatches
         requiredVersion = 2.14;
         requiredAddons[] = {"A3_Data_F_AoW_Loadorder", "cba_main", "cba_jr", "cba_settings", "cba_keybinding", "cba_xeh"};
         units[] = {"HS_Foundation", "HS_Floor", "HS_Wall", "HS_Doorway", "HS_Door", "HS_Roof", "HS_Palisade", "HS_Gate", "HS_Workbench", "HS_Crate", "HS_Generator", "HS_Floodlight", "HS_Lantern", "HS_Table", "HS_Chair"};
-        weapons[] = {"HS_Axe", "HS_Log", "HS_Plank", "HS_Nails", "HS_Scrap", "HS_Parts", "HS_Can_Empty", "HS_Can_Full", "HS_CodeLock",
+        weapons[] = {"HS_Axe", "HS_Hammer", "HS_Log", "HS_Plank", "HS_Nails", "HS_Scrap", "HS_Parts", "HS_Can_Empty", "HS_Can_Full", "HS_CodeLock",
             "HS_Kit_Foundation", "HS_Kit_Floor", "HS_Kit_Roof", "HS_Kit_Wall", "HS_Kit_Doorway", "HS_Kit_Door", "HS_Kit_Palisade", "HS_Kit_Gate", "HS_Kit_Workbench", "HS_Kit_Crate", "HS_Kit_Generator", "HS_Kit_Floodlight", "HS_Kit_Lantern", "HS_Kit_Table", "HS_Kit_Chair"};
     };
 };
@@ -47,6 +47,7 @@ class CfgFunctions
             class lock {};
             class menu {};
             class menuFill {};
+            class menuName {};
             class menuShow {};
             class pay {};
             class place {};
@@ -101,6 +102,10 @@ class CfgEditorSubcategories
 
 class CfgGesturesMale
 {
+    class BlendAnims
+    {
+        HS_leftArm[] = {"LeftShoulder", 1, "LeftArm", 1, "LeftArmRoll", 1, "LeftForeArm", 1, "LeftForeArmRoll", 1, "LeftHand", 1, "LeftHandThumb1", 1, "LeftHandThumb2", 1, "LeftHandThumb3", 1, "LeftHandIndex1", 1, "LeftHandIndex2", 1, "LeftHandIndex3", 1, "LeftHandMiddle1", 1, "LeftHandMiddle2", 1, "LeftHandMiddle3", 1, "LeftHandRing1", 1, "LeftHandRing2", 1, "LeftHandRing3", 1, "LeftHandPinky1", 1, "LeftHandPinky2", 1, "LeftHandPinky3", 1, "LeftHandRing", 1};
+    };
     class Default;
     class States
     {
@@ -116,6 +121,21 @@ class CfgGesturesMale
         {
             file = "\hs\main\data\hs_swing_walk.rtm";
             mask = "handsWeapon";
+        };
+        class HS_Hammer: HS_Swing // one blow on a nail
+        {
+            file = "\hs\main\data\hs_hammer.rtm";
+            speed = -0.90; hs_lands = 0.43;
+        };
+        class HS_HammerWalk: HS_Hammer
+        {
+            file = "\hs\main\data\hs_hammer_walk.rtm";
+            mask = "handsWeapon";
+        };
+        class HS_HammerHold: HS_Hammer // the left arm hangs for as long as the hammer is in the hand
+        {
+            file = "\hs\main\data\hs_hammer_hold.rtm";
+            speed = -1; looped = 1; mask = "HS_leftArm"; hs_lands = 0; disableWeapons = 0; enableOptics = 1;
         };
     };
 };
@@ -223,6 +243,13 @@ class CfgWeapons
         memoryPointCamera = "eye"; opticsZoomMin = 0.5; opticsZoomInit = 0.75; opticsZoomMax = 1.1; inertia = 0.3; dexterity = 1.7;
         class WeaponSlotsInfo { mass = 20; };
     };
+    class HS_Hammer: HS_Axe // in the same slot; picking a piece to build takes it in hand
+    {
+        baseWeapon = "HS_Hammer";
+        displayName = "Claw Hammer"; descriptionShort = "Hold it, look at a frame and click to board it up";
+        picture = ICON(hs_hammer_x); model = QDATA(hs_hammer.p3d);
+        class WeaponSlotsInfo { mass = 12; };
+    };
     THING(Log,"Log","A workbench saws one log into two planks",ICON(hs_log),QDATA(hs_log.p3d),80)
     THING(Plank,"Plank","Used to build almost everything",ICON(hs_planks),QDATA(hs_planks.p3d),25)
     THING(Nails,"Nails","Made from scrap metal at a workbench",ICON(hs_nails),QDATA(hs_nails.p3d),1)
@@ -242,11 +269,11 @@ class CfgWeapons
     KIT(Gate,"Truck Gate Kit",ICON(hs_gate),160)
     KIT(Workbench,"Workbench Kit",ICON(hs_workbench),90)
     KIT(Crate,"Storage Crate Kit",ICON(hs_crate),70)
-    KIT(Generator,"Generator Kit","\A3\EditorPreviews_F\Data\CfgVehicles\Land_Portable_generator_F.jpg",120)
-    KIT(Floodlight,"Floodlight Kit","\A3\EditorPreviews_F\Data\CfgVehicles\Land_PortableLight_single_F.jpg",60)
-    KIT(Lantern,"Lantern Kit","\A3\EditorPreviews_F\Data\CfgVehicles\Land_Camping_Light_F.jpg",8)
-    KIT(Table,"Table Kit","\A3\EditorPreviews_F\Data\CfgVehicles\Land_CampingTable_F.jpg",40)
-    KIT(Chair,"Chair Kit","\A3\EditorPreviews_F\Data\CfgVehicles\Land_CampingChair_V2_F.jpg",20)
+    KIT(Generator,"Generator Kit",ICON(hs_generator),120)
+    KIT(Floodlight,"Floodlight Kit",ICON(hs_floodlight),60)
+    KIT(Lantern,"Lantern Kit",ICON(hs_lantern),8)
+    KIT(Table,"Table Kit",ICON(hs_table),40)
+    KIT(Chair,"Chair Kit",ICON(hs_chair),20)
 };
 
 // needs[] = {{item, amount}, ...}; bench = 1 needs a workbench nearby, 0 can be made anywhere, 2 needs a tree or bush nearby
@@ -255,19 +282,19 @@ class CfgHomestead
     class Recipes
     {
 #define MAKE(item, n, b, group_) class item { count = n; bench = b; group = group_;
-        MAKE(HS_Axe,1,2,"Basics") needs[] = {}; seconds = 12; note = "Sharp stone and a branch. Stand by a tree or bush."; };
-        MAKE(HS_Kit_Workbench,1,0,"Basics") needs[] = {{"HS_Log", 3}}; seconds = 10; };
-        MAKE(HS_Plank,2,1,"Basics") needs[] = {{"HS_Log", 1}}; seconds = 2; };
-        MAKE(HS_Nails,4,1,"Basics") needs[] = {{"HS_Scrap", 1}}; seconds = 2; };
+        MAKE(HS_Axe,1,2,"Tools") needs[] = {}; seconds = 12; note = "Sharp stone and a branch. Stand by a tree or bush."; };
+        MAKE(HS_Kit_Workbench,1,0,"Tools") needs[] = {{"HS_Log", 3}}; seconds = 10; };
+        MAKE(HS_Plank,2,1,"Materials") needs[] = {{"HS_Log", 1}}; seconds = 2; };
+        MAKE(HS_Nails,4,1,"Materials") needs[] = {{"HS_Scrap", 1}}; seconds = 2; };
         MAKE(HS_Kit_Foundation,1,1,"Building") needs[] = {{"HS_Plank", 4}}; seconds = 3; };
         MAKE(HS_Kit_Wall,1,1,"Building") needs[] = {{"HS_Plank", 3}}; seconds = 3; };
         MAKE(HS_Kit_Doorway,1,1,"Building") needs[] = {{"HS_Plank", 3}}; seconds = 3; };
         MAKE(HS_Kit_Door,1,1,"Building") needs[] = {{"HS_Plank", 1}, {"HS_Nails", 1}}; seconds = 3; };
-        MAKE(HS_Kit_Roof,1,1,"Building") needs[] = {{"HS_Plank", 4}}; seconds = 3; };
         MAKE(HS_Kit_Floor,1,1,"Building") needs[] = {{"HS_Plank", 4}}; seconds = 3; };
-        MAKE(HS_Kit_Palisade,1,1,"Perimeter") needs[] = {{"HS_Plank", 5}, {"HS_Nails", 2}}; seconds = 4; };
-        MAKE(HS_Kit_Gate,1,1,"Perimeter") needs[] = {{"HS_Plank", 12}, {"HS_Nails", 6}}; seconds = 8; };
-        MAKE(HS_CodeLock,1,1,"Perimeter") needs[] = {{"HS_Scrap", 2}, {"HS_Parts", 1}}; seconds = 4; note = "Look at a door, gate or crate and choose Fit code lock."; };
+        MAKE(HS_Kit_Roof,1,1,"Building") needs[] = {{"HS_Plank", 4}}; seconds = 3; };
+        MAKE(HS_Kit_Palisade,1,1,"Defence") needs[] = {{"HS_Plank", 5}, {"HS_Nails", 2}}; seconds = 4; };
+        MAKE(HS_Kit_Gate,1,1,"Defence") needs[] = {{"HS_Plank", 12}, {"HS_Nails", 6}}; seconds = 8; };
+        MAKE(HS_CodeLock,1,1,"Defence") needs[] = {{"HS_Scrap", 2}, {"HS_Parts", 1}}; seconds = 4; note = "Look at a door, gate or crate and choose Fit code lock."; };
         MAKE(HS_Kit_Crate,1,1,"Furniture") needs[] = {{"HS_Plank", 4}, {"HS_Nails", 2}}; seconds = 4; };
         MAKE(HS_Kit_Table,1,1,"Furniture") needs[] = {{"HS_Plank", 2}, {"HS_Nails", 1}}; seconds = 3; };
         MAKE(HS_Kit_Chair,1,1,"Furniture") needs[] = {{"HS_Plank", 1}, {"HS_Nails", 1}}; seconds = 3; };
@@ -275,6 +302,19 @@ class CfgHomestead
         MAKE(HS_Kit_Floodlight,1,1,"Power") needs[] = {{"HS_Scrap", 2}, {"HS_Parts", 1}}; seconds = 5; note = "Needs a running generator close by."; };
         MAKE(HS_Kit_Lantern,1,1,"Power") needs[] = {{"HS_Scrap", 1}}; seconds = 3; note = "Needs no generator."; };
         MAKE(HS_Can_Empty,1,1,"Power") needs[] = {{"HS_Scrap", 2}}; seconds = 4; note = "Fill it at a vehicle, then pour it into a generator."; };
+    };
+
+    // The menu's tabs, top to bottom. A recipe's group is the name of its tab.
+    class Tabs
+    {
+        class Place { title = "Carried"; icon = QDATA(hs_tab_place_ca.paa); };
+        class Tools { title = "Tools"; icon = QDATA(hs_tab_tools_ca.paa); };
+        class Materials { title = "Materials"; icon = QDATA(hs_tab_materials_ca.paa); };
+        class Building { title = "Building"; icon = QDATA(hs_tab_building_ca.paa); };
+        class Defence { title = "Defence"; icon = QDATA(hs_tab_defence_ca.paa); };
+        class Furniture { title = "Furniture"; icon = QDATA(hs_tab_furniture_ca.paa); };
+        class Power { title = "Power"; icon = QDATA(hs_tab_power_ca.paa); };
+        class Shop { title = "Shop"; icon = QDATA(hs_tab_shop_ca.paa); };
     };
     // bought with Antistasi money at a workbench
     class Shop

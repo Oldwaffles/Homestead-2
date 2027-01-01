@@ -14,7 +14,7 @@ private _add = {
 };
 private _opens = "!isNull HS_look && { getNumber (configOf HS_look >> 'hs_opens') > 0 }";
 ["<t color='#E8B467'>Open workbench</t>", { ["open"] call HS_fnc_menu }, "getNumber (configOf HS_look >> 'hs_bench') > 0", 6] call _add;
-_ids pushBack [_me addAction ["Swing axe", { [] call HS_fnc_swing }, nil, 0, false, false, "DefaultAction", "_this == player && { !HS_busy } && { isNull HS_ghost } && { currentWeapon player == 'HS_Axe' }"], "Swing axe"]; // the fire button, unless it is busy placing something
+_ids pushBack [_me addAction ["Swing", { [] call HS_fnc_swing }, nil, 0, false, false, "DefaultAction", "_this == player && { !HS_busy } && { isNull HS_ghost } && { currentWeapon player in ['HS_Axe', 'HS_Hammer'] }"], "Swing"]; // the fire button, unless it is busy placing something
 ["Open", { ["open", HS_look] call HS_fnc_code }, _opens + " && { HS_look animationSourcePhase 'Door_1_source' < 0.5 }", 6] call _add;
 ["Close", { ["open", HS_look] call HS_fnc_code }, _opens + " && { HS_look animationSourcePhase 'Door_1_source' >= 0.5 }", 6] call _add;
 private _lockable = "!isNull HS_look && { getNumber (configOf HS_look >> 'hs_opens') + getNumber (configOf HS_look >> 'hs_store') > 0 }";

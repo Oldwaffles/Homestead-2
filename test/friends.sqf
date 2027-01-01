@@ -18,7 +18,7 @@ private _lantern = ["HS_Lantern", [8, 0, 0]] call _near; private _lamp = ["HS_Fl
 ["everything stands", !(objNull in [_gate, _a, _b, _lantern, _lamp, _gen]), str [_gate, _a, _b, _lantern, _lamp, _gen]] call HS_check;
 private _at = { params ["_thing", ["_aside", 0.25]]; private _p = getPosASL _thing; player setPosASL [(_p select 0) + _aside, (_p select 1) - 1.7, getTerrainHeightASL _p]; player setDir 0; sleep 0.2; private _to = (_thing modelToWorldWorld (boundingCenter _thing vectorMultiply 0)) vectorDiff eyePos player; sleep 0.5 };
 private _can = { private _w = _this; actionIDs player findIf { private _q = player actionParams _x; _w in (_q select 0) && { player call compile (_q select 7) } } >= 0 };
-private _ours = { { ((player actionParams _x) select 0) in ["Open", "Close", "Swing axe", "Check fuel", "Switch on"] } count actionIDs player };
+private _ours = { { ((player actionParams _x) select 0) in ["Open", "Close", "Swing", "Check fuel", "Switch on"] } count actionIDs player };
 // 1. the entries
 [_gate] call _at;
 ["the gate can be opened", "Open" call _can, str HS_look] call HS_check;
@@ -64,8 +64,8 @@ player setPosASL (_s vectorAdd [11, -9, 0]); removeAllItems player;
 private _cam = "camera" camCreate [0, 0, 0]; showCinemaBorder false; _cam cameraEffect ["internal", "back"];
 private _aim = { params ["_from", "_to", "_fov"]; _cam camSetPos ASLToAGL (_s vectorAdd _from); _cam camSetTarget ASLToAGL (_s vectorAdd _to); _cam camSetFov _fov; _cam camCommit 0; sleep 1.2 };
 [[2035, 6, 24, 11, 0]] remoteExec ["setDate", 0]; sleep 1;
-{ if (!("No power" call _can)) then { [_lamp, _x] call _at } } forEach [0, 0.05, -0.05, 0.1, -0.1, 0.2]; // a thin post
-["a dark floodlight says why", "No power" call _can, str HS_look] call HS_check;
+{ if (!("No power" call _can)) then { [_lamp, _x] call _at } } forEach [0, 0.05, -0.05, 0.1, -0.1, 0.2, 0, 0.03, -0.03, 0.15, -0.15]; // a thin post
+["a dark floodlight says why", "No power" call _can, str [HS_look, getPosASL player, getPosASL _lamp, eyeDirection player, _lamp getVariable ["hs_on", "-"]]] call HS_check;
 [_gen] call _at; ["an empty generator says how to fill it", "No fuel" call _can, str HS_look] call HS_check;
 player setPosASL (_s vectorAdd [11, -12, 0]);
 ["HS_set", [_lantern, "hs_on", false]] call CBA_fnc_serverEvent; sleep 1.5; [[8.3, -2.2, 1], [8, 0, 0.2], 0.6] call _aim; "lantern_day_off" call _shot;
